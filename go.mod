@@ -3,6 +3,7 @@ module github.com/jwetzell/showbridge-go
 go 1.27.4
 
 require (
+	github.com/0xcafed00d/joystick v1.0.1
 	github.com/dop251/goja v0.0.0-20261203221755-2444fb574d84
 	github.com/eclipse/paho.mqtt.golang v1.5.2
 	github.com/expr-lang/expr v1.18.1
