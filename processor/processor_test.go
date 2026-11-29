@@ -2,6 +2,7 @@ package processor_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/config"
@@ -14,6 +15,33 @@ type testModuleManager map[string]routing.Module
 func (m testModuleManager) GetModule(name string) (routing.Module, bool) {
 	mod, ok := m[name]
 	return mod, ok
+}
+
+func (m testModuleManager) Get(ctx context.Context, store string, name string) (any, error) {
+	module, ok := m.GetModule(name)
+	if !ok {
+		return nil, fmt.Errorf("module not found: %s", name)
+	}
+
+	kvModule, ok := module.(routing.KeyValueModule)
+	if !ok {
+		return nil, fmt.Errorf("module is not a KeyValueModule: %s", name)
+	}
+	return kvModule, nil
+}
+
+func (m testModuleManager) Set(ctx context.Context, store string, name string, value any) error {
+	module, ok := m.GetModule(name)
+	if !ok {
+		return fmt.Errorf("module not found: %s", name)
+	}
+
+	kvModule, ok := module.(routing.KeyValueModule)
+	if !ok {
+		return fmt.Errorf("module is not a KeyValueModule: %s", name)
+	}
+
+	return kvModule.Set(ctx, store, value)
 }
 
 type TestProcessor struct {
