@@ -1,53 +1,55 @@
 package processor_test
 
 import (
+	"context"
 	"testing"
 	"testing/synctest"
+	"time"
 
 	"github.com/jwetzell/showbridge-go/config"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
+	"github.com/stretchr/testify/require"
 )
 
 func TestGoodTimeSleep(t *testing.T) {
 	tests := []struct {
-		name    string
-		params  map[string]any
-		payload any
+		name     string
+		duration int
+		payload  any
 	}{
 		{
-			name:    "string payload",
-			payload: "hello",
-			params:  map[string]any{"duration": 10000},
+			name:     "string payload",
+			payload:  "hello",
+			duration: 10000,
 		},
 	}
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			registration, ok := processor.GetProcessorRegistration("time.sleep")
-			if !ok {
-				t.Fatalf("time.sleep processor not registered")
-			}
+			require.True(t, ok)
 
 			processorInstance, err := registration.New(config.ProcessorConfig{
 				Type:   "time.sleep",
-				Params: test.params,
+				Params: map[string]any{"duration": test.duration},
 			})
 
-			if err != nil {
-				t.Fatalf("time.sleep failed to create processor: %s", err)
-			}
+			require.NoError(t, err)
+			called := false
+			processFunc := processorInstance.Process(func(ctx context.Context, wp routing.WrappedPayload, mm routing.ModuleManager, r routing.Router) (routing.WrappedPayload, error) {
+				called = true
+				return wp, nil
+			})
 
 			synctest.Test(t, func(t *testing.T) {
-				got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
+				startTime := time.Now()
+				got, err := processFunc(t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
 
-				if err != nil {
-					t.Fatalf("time.sleep processing failed: %s", err)
-				}
-
-				if got.Payload != test.payload {
-					t.Fatalf("time.sleep got %+v, expected %+v", got, test.payload)
-				}
+				require.NoError(t, err)
+				require.True(t, called)
+				require.Equal(t, time.Since(startTime).Milliseconds(), int64(test.duration))
+				require.Equal(t, test.payload, got.Payload)
 			})
 
 		})
@@ -80,9 +82,7 @@ func TestBadTimeSleep(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			registration, ok := processor.GetProcessorRegistration("time.sleep")
-			if !ok {
-				t.Fatalf("time.sleep processor not registered")
-			}
+			require.True(t, ok)
 
 			processorInstance, err := registration.New(config.ProcessorConfig{
 				Type:   "time.sleep",
@@ -90,22 +90,15 @@ func TestBadTimeSleep(t *testing.T) {
 			})
 
 			if err != nil {
-				if test.errorString != err.Error() {
-					t.Fatalf("string.split got error '%s', expected '%s'", err.Error(), test.errorString)
-				}
+				require.EqualError(t, err, test.errorString)
 				return
 			}
 
 			synctest.Test(t, func(t *testing.T) {
-				got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
+				_, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
 
-				if err == nil {
-					t.Fatalf("time.sleep expected to fail but succeeded, got: %v", got)
-
-				}
-				if err.Error() != test.errorString {
-					t.Fatalf("time.sleep got error '%s', expected '%s'", err.Error(), test.errorString)
-				}
+				require.Error(t, err)
+				require.EqualError(t, err, test.errorString)
 			})
 		})
 	}
