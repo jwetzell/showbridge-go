@@ -3,12 +3,12 @@ package processor_test
 import (
 	"testing"
 
+	"github.com/jwetzell/showbridge-go/config"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 )
 
 func TestGoodStringDecode(t *testing.T) {
-	stringDecoder := processor.StringDecode{}
 	tests := []struct {
 		name     string
 		payload  any
@@ -19,11 +19,30 @@ func TestGoodStringDecode(t *testing.T) {
 			payload:  []byte{0x68, 0x65, 0x6c, 0x6c, 0x6f},
 			expected: "hello",
 		},
+		{
+			name:     "already string",
+			payload:  "hello",
+			expected: "hello",
+		},
 	}
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got, err := EvaluateProcessFunc(&stringDecoder, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
+
+			registration, ok := processor.GetProcessorRegistration("string.decode")
+			if !ok {
+				t.Fatalf("string.decode processor not registered")
+			}
+
+			processorInstance, err := registration.New(config.ProcessorConfig{
+				Type: "string.decode",
+			})
+
+			if err != nil {
+				t.Fatalf("string.decode failed to create processor: %s", err)
+			}
+
+			got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
 			if err != nil {
 				t.Fatalf("string.decode processing failed: %s", err)
 			}

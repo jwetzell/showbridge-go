@@ -5,12 +5,12 @@ import (
 	"testing"
 
 	"github.com/jwetzell/artnet-go"
+	"github.com/jwetzell/showbridge-go/config"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 )
 
 func TestGoodArtnetPacketDecode(t *testing.T) {
-	packetDecoder := processor.ArtNetPacketDecode{}
 
 	tests := []struct {
 		name     string
@@ -32,8 +32,19 @@ func TestGoodArtnetPacketDecode(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			registration, ok := processor.GetProcessorRegistration("artnet.packet.decode")
+			if !ok {
+				t.Fatalf("artnet.packet.decode processor not registered")
+			}
 
-			got, err := EvaluateProcessFunc(&packetDecoder, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
+			processorInstance, err := registration.New(config.ProcessorConfig{
+				Type: "artnet.packet.decode",
+			})
+
+			if err != nil {
+				t.Fatalf("artnet.packet.decode failed to create processor: %s", err)
+			}
+			got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
 
 			if err != nil {
 				t.Fatalf("artnet.packet.decode processing failed: %s", err)

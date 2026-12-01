@@ -4,12 +4,12 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/jwetzell/showbridge-go/config"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 )
 
 func TestGoodStringEncode(t *testing.T) {
-	processorInstance := &processor.StringEncode{}
 	tests := []struct {
 		name     string
 		payload  any
@@ -24,6 +24,19 @@ func TestGoodStringEncode(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			registration, ok := processor.GetProcessorRegistration("string.encode")
+			if !ok {
+				t.Fatalf("string.encode processor not registered")
+			}
+
+			processorInstance, err := registration.New(config.ProcessorConfig{
+				Type: "string.encode",
+			})
+
+			if err != nil {
+				t.Fatalf("string.encode failed to create processor: %s", err)
+			}
+
 			got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
 			if err != nil {
 				t.Fatalf("string.encode processing failed: %s", err)

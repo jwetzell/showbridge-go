@@ -5,12 +5,12 @@ import (
 	"testing"
 
 	"github.com/jwetzell/osc-go"
+	"github.com/jwetzell/showbridge-go/config"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 )
 
 func TestGoodOSCMessageDecode(t *testing.T) {
-	processorInstance := &processor.OSCMessageDecode{}
 	tests := []struct {
 		name     string
 		payload  []byte
@@ -41,6 +41,18 @@ func TestGoodOSCMessageDecode(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			registration, ok := processor.GetProcessorRegistration("osc.message.decode")
+			if !ok {
+				t.Fatalf("osc.message.decode processor not registered")
+			}
+
+			processorInstance, err := registration.New(config.ProcessorConfig{
+				Type: "osc.message.decode",
+			})
+
+			if err != nil {
+				t.Fatalf("osc.message.decode failed to create processor: %s", err)
+			}
 			got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
 
 			if err != nil {

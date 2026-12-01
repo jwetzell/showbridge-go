@@ -5,12 +5,12 @@ import (
 	"testing"
 
 	freeD "github.com/jwetzell/free-d-go"
+	"github.com/jwetzell/showbridge-go/config"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 )
 
 func TestGoodFreeDDecode(t *testing.T) {
-	packetEncoder := processor.FreeDDecode{}
 
 	tests := []struct {
 		name     string
@@ -38,8 +38,19 @@ func TestGoodFreeDDecode(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			registration, ok := processor.GetProcessorRegistration("freed.decode")
+			if !ok {
+				t.Fatalf("freed.decode processor not registered")
+			}
 
-			got, err := EvaluateProcessFunc(&packetEncoder, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
+			processorInstance, err := registration.New(config.ProcessorConfig{
+				Type: "freed.decode",
+			})
+
+			if err != nil {
+				t.Fatalf("freed.decode failed to create processor: %s", err)
+			}
+			got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
 
 			if err != nil {
 				t.Fatalf("freed.decode processing failed: %s", err)
@@ -64,6 +75,11 @@ func TestBadFreeDDecode(t *testing.T) {
 			name:        "not a byte slice",
 			payload:     123,
 			errorString: "freed.decode processor only accepts a []byte",
+		},
+		{
+			name:        "not enough bytes",
+			payload:     []byte{0xd1, 0x01},
+			errorString: "freed.decode packet must be exactly 29 bytes",
 		},
 	}
 

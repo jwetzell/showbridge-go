@@ -36,7 +36,7 @@ func (fd *FreeDDecode) Process(next routing.ProcessFunc) routing.ProcessFunc {
 		}
 
 		if len(payloadBytes) != 29 {
-			return wrappedPayload, errors.New("freeD packet must be exactly 29 bytes")
+			return wrappedPayload, errors.New("freed.decode packet must be exactly 29 bytes")
 		}
 
 		copy(fd.buf[:], payloadBytes)

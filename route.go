@@ -25,7 +25,7 @@ func (r *Route) Matches(source string) bool {
 func (r *Route) ProcessPayload(ctx context.Context, wrappedPayload routing.WrappedPayload, moduleManager routing.ModuleManager, router routing.Router) error {
 
 	if r.processFunc == nil {
-		return nil
+		return fmt.Errorf("route is missing a process function")
 	}
 
 	_, err := r.processFunc(ctx, wrappedPayload, moduleManager, router)

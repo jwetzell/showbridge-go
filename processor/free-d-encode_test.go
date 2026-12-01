@@ -5,12 +5,12 @@ import (
 	"testing"
 
 	freeD "github.com/jwetzell/free-d-go"
+	"github.com/jwetzell/showbridge-go/config"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 )
 
 func TestGoodFreeDEncode(t *testing.T) {
-	packetEncoder := processor.FreeDEncode{}
 
 	tests := []struct {
 		name     string
@@ -38,8 +38,19 @@ func TestGoodFreeDEncode(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			registration, ok := processor.GetProcessorRegistration("freed.encode")
+			if !ok {
+				t.Fatalf("freed.encode processor not registered")
+			}
 
-			got, err := EvaluateProcessFunc(&packetEncoder, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
+			processorInstance, err := registration.New(config.ProcessorConfig{
+				Type: "freed.encode",
+			})
+
+			if err != nil {
+				t.Fatalf("freed.encode failed to create processor: %s", err)
+			}
+			got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
 
 			if err != nil {
 				t.Fatalf("freed.encode processing failed: %s", err)
