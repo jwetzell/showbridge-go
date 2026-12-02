@@ -6,35 +6,12 @@ import (
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/config"
+	"github.com/jwetzell/showbridge-go/internal/mock"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gomidi/midi/v2"
 )
-
-type TestMIDIOutputModule struct {
-	outputFunc func(ctx context.Context, msg midi.Message) error
-}
-
-func (m *TestMIDIOutputModule) Start(ctx context.Context, router routing.Router) error {
-	<-ctx.Done()
-	return nil
-}
-
-func (m *TestMIDIOutputModule) Stop() {}
-
-func (m *TestMIDIOutputModule) Output(ctx context.Context, msg midi.Message) error {
-	if m.outputFunc != nil {
-		return m.outputFunc(ctx, msg)
-	}
-	return nil
-}
-
-func NewTestMIDIOutputModule(outputFunc func(ctx context.Context, msg midi.Message) error) *TestMIDIOutputModule {
-	return &TestMIDIOutputModule{
-		outputFunc: outputFunc,
-	}
-}
 
 func TestGoodMIDIControlChange(t *testing.T) {
 	testCases := []struct {
@@ -100,8 +77,8 @@ func TestGoodMIDIControlChange(t *testing.T) {
 			})
 			require.NoError(t, err, "failed to create processor instance")
 
-			_, err = EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: tc.payload}, testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			_, err = EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: tc.payload}, mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Equal(t, tc.expected, msg)
 					return nil
 				}),
@@ -128,8 +105,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "64",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -145,8 +122,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "64",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -161,8 +138,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "64",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -178,8 +155,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "64",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -194,8 +171,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "64",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -211,8 +188,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "64",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -227,8 +204,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"control": "64",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -244,8 +221,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   123,
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -261,8 +238,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "127",
 			},
 			payload: 1,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -278,8 +255,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "127",
 			},
 			payload: 1,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -295,8 +272,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "{{.Payload",
 			},
 			payload: 1,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -312,8 +289,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "127",
 			},
 			payload: 1,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -329,8 +306,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "127",
 			},
 			payload: 1,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -346,8 +323,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "{{.Undefined}}",
 			},
 			payload: 1,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -363,8 +340,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "127",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -380,8 +357,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "127",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -397,8 +374,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "abc",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -426,8 +403,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "127",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"asdf": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"asdf": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					require.Fail(t, "unexpected call to MIDI output module")
 					return nil
 				}),
@@ -443,8 +420,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "127",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestPubSubModule("test", nil),
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestPubSubModule("test", nil),
 			},
 			errorString: "midi.control_change module with id test is not a MIDIOutputModule",
 		},
@@ -457,8 +434,8 @@ func TestBadMIDIControlChange(t *testing.T) {
 				"value":   "127",
 			},
 			payload: nil,
-			moduleManager: testModuleManager{
-				"test": NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
+			moduleManager: mock.TestModuleManager{
+				"test": mock.NewTestMIDIOutputModule(func(ctx context.Context, msg midi.Message) error {
 					return errors.New("output error")
 				}),
 			},

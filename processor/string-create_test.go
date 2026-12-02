@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/config"
+	"github.com/jwetzell/showbridge-go/internal/mock"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 )
@@ -37,13 +38,13 @@ func TestGoodStringCreate(t *testing.T) {
 		{
 			name:     "struct payload - field",
 			params:   map[string]any{"template": "{{.Payload.Data}}"},
-			payload:  TestStruct{Data: "test"},
+			payload:  mock.TestStruct{Data: "test"},
 			expected: "test",
 		},
 		{
 			name:     "struct payload - method",
 			params:   map[string]any{"template": "{{.Payload.GetData}}"},
-			payload:  TestStruct{Data: "test"},
+			payload:  mock.TestStruct{Data: "test"},
 			expected: "test",
 		},
 	}

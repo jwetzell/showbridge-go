@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/config"
+	"github.com/jwetzell/showbridge-go/internal/mock"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 )
@@ -60,7 +61,7 @@ func TestBadRouterInput(t *testing.T) {
 			name:    "no source param",
 			params:  map[string]any{},
 			payload: "test",
-			router: NewTestRouter(func(ctx context.Context, sourceId string, payload any) (bool, []routing.RouteIOError) {
+			router: mock.NewTestRouter(func(ctx context.Context, sourceId string, payload any) (bool, []routing.RouteIOError) {
 				return false, nil
 			}),
 			errorString: "router.input source error: not found",
@@ -71,7 +72,7 @@ func TestBadRouterInput(t *testing.T) {
 				"source": 123,
 			},
 			payload: "test",
-			router: NewTestRouter(func(ctx context.Context, sourceId string, payload any) (bool, []routing.RouteIOError) {
+			router: mock.NewTestRouter(func(ctx context.Context, sourceId string, payload any) (bool, []routing.RouteIOError) {
 				return false, nil
 			}),
 			errorString: "router.input source error: not a string",

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/config"
+	"github.com/jwetzell/showbridge-go/internal/mock"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 	"github.com/stretchr/testify/require"
@@ -22,7 +23,7 @@ func TestGoodFilterExpr(t *testing.T) {
 			params: map[string]any{
 				"expression": "Payload.Int > 0",
 			},
-			payload: TestStruct{
+			payload: mock.TestStruct{
 				Int: 1,
 			},
 			match: true,
@@ -32,7 +33,7 @@ func TestGoodFilterExpr(t *testing.T) {
 			params: map[string]any{
 				"expression": "Payload.String == 'hello'",
 			},
-			payload: TestStruct{
+			payload: mock.TestStruct{
 				String: "hello",
 			},
 			match: true,
@@ -42,7 +43,7 @@ func TestGoodFilterExpr(t *testing.T) {
 			params: map[string]any{
 				"expression": "Payload.Int > 0",
 			},
-			payload: TestStruct{
+			payload: mock.TestStruct{
 				Int: 0,
 			},
 			match: false,
@@ -91,7 +92,7 @@ func TestBadFilterExpr(t *testing.T) {
 			params: map[string]any{
 				// no expression parameter
 			},
-			payload:     TestStruct{},
+			payload:     mock.TestStruct{},
 			errorString: "filter.expr expression error: not found",
 		},
 		{
@@ -99,7 +100,7 @@ func TestBadFilterExpr(t *testing.T) {
 			params: map[string]any{
 				"expression": 12345,
 			},
-			payload:     TestStruct{},
+			payload:     mock.TestStruct{},
 			errorString: "filter.expr expression error: not a string",
 		},
 		{
@@ -107,7 +108,7 @@ func TestBadFilterExpr(t *testing.T) {
 			params: map[string]any{
 				"expression": "foo +",
 			},
-			payload:     TestStruct{},
+			payload:     mock.TestStruct{},
 			errorString: "unexpected token EOF (1:5)\n | foo +\n | ....^",
 		},
 		{

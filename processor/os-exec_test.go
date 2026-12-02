@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/config"
+	"github.com/jwetzell/showbridge-go/internal/mock"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 )
@@ -56,7 +57,7 @@ func TestBadOsExec(t *testing.T) {
 		{
 			name:        "no command parameter",
 			params:      map[string]any{},
-			payload:     TestStruct{},
+			payload:     mock.TestStruct{},
 			errorString: "os.exec command error: not found",
 		},
 		{
@@ -64,7 +65,7 @@ func TestBadOsExec(t *testing.T) {
 			params: map[string]any{
 				"command": 12345,
 			},
-			payload:     TestStruct{},
+			payload:     mock.TestStruct{},
 			errorString: "os.exec command error: not a string",
 		},
 		{
@@ -72,7 +73,7 @@ func TestBadOsExec(t *testing.T) {
 			params: map[string]any{
 				"command": "{{",
 			},
-			payload:     TestStruct{},
+			payload:     mock.TestStruct{},
 			errorString: "template: command:1: unclosed action",
 		},
 		{
@@ -80,7 +81,7 @@ func TestBadOsExec(t *testing.T) {
 			params: map[string]any{
 				"command": "{{.NonExistentField}}",
 			},
-			payload:     TestStruct{},
+			payload:     mock.TestStruct{},
 			errorString: "template: command:1:2: executing \"command\" at <.NonExistentField>: can't evaluate field NonExistentField in type processor.templateData",
 		},
 		{
@@ -89,7 +90,7 @@ func TestBadOsExec(t *testing.T) {
 				"command": "echo",
 				"args":    []any{12345},
 			},
-			payload:     TestStruct{},
+			payload:     mock.TestStruct{},
 			errorString: "os.exec args error: not a string slice",
 		},
 		{
@@ -98,7 +99,7 @@ func TestBadOsExec(t *testing.T) {
 				"command": "echo",
 				"args":    []any{"{{"},
 			},
-			payload:     TestStruct{},
+			payload:     mock.TestStruct{},
 			errorString: "template: arg-0:1: unclosed action",
 		},
 		{
@@ -107,7 +108,7 @@ func TestBadOsExec(t *testing.T) {
 				"command": "echo",
 				"args":    []any{"{{.Unknown}}"},
 			},
-			payload:     TestStruct{},
+			payload:     mock.TestStruct{},
 			errorString: "template: arg-0:1:2: executing \"arg-0\" at <.Unknown>: can't evaluate field Unknown in type processor.templateData",
 		},
 	}

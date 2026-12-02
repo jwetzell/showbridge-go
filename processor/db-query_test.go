@@ -1,57 +1,15 @@
 package processor_test
 
 import (
-	"context"
-	"database/sql"
 	"reflect"
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/config"
+	"github.com/jwetzell/showbridge-go/internal/mock"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 	_ "github.com/mattn/go-sqlite3"
 )
-
-func NewTestDBModule(id string) *TestDBModule {
-	return &TestDBModule{
-		id: id,
-	}
-}
-
-type TestDBModule struct {
-	id string
-	db *sql.DB
-}
-
-func (m *TestDBModule) Start(ctx context.Context, router routing.Router) error {
-	<-ctx.Done()
-	return nil
-}
-
-func (m *TestDBModule) QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error) {
-	if m.db == nil {
-		db, err := sql.Open("sqlite3", ":memory:")
-		if err != nil {
-			return nil, err
-		}
-
-		_, err = db.Exec(`
-		CREATE TABLE test (
-			id INTEGER PRIMARY KEY,
-			value TEXT
-		);
-		INSERT INTO test (id, value) VALUES (1, 'test-1'), (2, 'test-2');
-		
-		`)
-		if err != nil {
-			return nil, err
-		}
-		m.db = db
-	}
-	return m.db.QueryContext(ctx, query, args...)
-}
-
-func (m *TestDBModule) Stop() {}
 
 func TestGoodDbQuery(t *testing.T) {
 
@@ -119,8 +77,8 @@ func TestGoodDbQuery(t *testing.T) {
 
 			got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{
 				Payload: testCase.payload,
-			}, testModuleManager{
-				"test": NewTestDBModule("test"),
+			}, mock.TestModuleManager{
+				"test": mock.NewTestDBModule("test"),
 			}, nil)
 
 			if err != nil {
@@ -144,89 +102,89 @@ func TestBadDbQuery(t *testing.T) {
 	}{
 		{
 			name:    "no module param",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"query": "SELECT sqlite_version();",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestDBModule("test"),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestDBModule("test"),
 			}),
 			errorString: "db.query module error: not found",
 		},
 		{
 			name:    "non string module",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": 1,
 				"query":  "SELECT sqlite_version();",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestDBModule("test"),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestDBModule("test"),
 			}),
 			errorString: "db.query module error: not a string",
 		},
 		{
 			name:    "no query param",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestDBModule("test"),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestDBModule("test"),
 			}),
 			errorString: "db.query query error: not found",
 		},
 		{
 			name:    "non string query",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"query":  1,
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestDBModule("test"),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestDBModule("test"),
 			}),
 			errorString: "db.query query error: not a string",
 		},
 		{
 			name:    "query template syntax error",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"query":  "select * from {{",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestDBModule("test"),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestDBModule("test"),
 			}),
 			errorString: "template: query:1: unclosed action",
 		},
 		{
 			name:    "query template error",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"query":  "select * from {{.Data}}",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestDBModule("test"),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestDBModule("test"),
 			}),
 			errorString: "template: query:1:16: executing \"query\" at <.Data>: can't evaluate field Data in type processor.templateData",
 		},
 		{
 			name:    "query error",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"query":  "select * from asdf;",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestDBModule("test"),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestDBModule("test"),
 			}),
 			errorString: "db.query error executing query: no such table: asdf",
 		},
 		{
 			name:    "no modules",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"query":  "select * from test;",
@@ -236,23 +194,23 @@ func TestBadDbQuery(t *testing.T) {
 		},
 		{
 			name:    "module not found",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"query":  "select * from test;",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{}),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{}),
 			errorString:   "db.query unable to find module with id: test",
 		},
 		{
 			name:    "module not a DatabaseModule",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"query":  "select * from test;",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestKVModule("test", nil, nil, nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestKVModule("test", nil, nil, nil),
 			}),
 			errorString: "db.query module with id test is not a DatabaseModule",
 		},

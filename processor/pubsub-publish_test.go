@@ -1,38 +1,15 @@
 package processor_test
 
 import (
-	"context"
 	"fmt"
 	"reflect"
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/config"
+	"github.com/jwetzell/showbridge-go/internal/mock"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 )
-
-func NewTestPubSubModule(id string, publishError error) *TestPubSubModule {
-	return &TestPubSubModule{
-		id:           id,
-		publishError: publishError,
-	}
-}
-
-type TestPubSubModule struct {
-	id           string
-	publishError error
-}
-
-func (m *TestPubSubModule) Start(ctx context.Context, router routing.Router) error {
-	<-ctx.Done()
-	return nil
-}
-
-func (m *TestPubSubModule) Publish(ctx context.Context, topic string, payload any) error {
-	return m.publishError
-}
-
-func (m *TestPubSubModule) Stop() {}
 
 func TestGoodPubSubPublish(t *testing.T) {
 
@@ -70,8 +47,8 @@ func TestGoodPubSubPublish(t *testing.T) {
 
 			got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{
 				Payload: testCase.payload,
-			}, testModuleManager(map[string]routing.Module{
-				"test": NewTestPubSubModule("test", nil),
+			}, mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestPubSubModule("test", nil),
 			}), nil)
 
 			if err != nil {
@@ -95,77 +72,77 @@ func TestBadPubSubPublish(t *testing.T) {
 	}{
 		{
 			name:    "no module param",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"topic": "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestPubSubModule("test", nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestPubSubModule("test", nil),
 			}),
 			errorString: "pubsub.publish module error: not found",
 		},
 		{
 			name:    "non string module",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": 1,
 				"topic":  "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestPubSubModule("test", nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestPubSubModule("test", nil),
 			}),
 			errorString: "pubsub.publish module error: not a string",
 		},
 		{
 			name:    "no topic param",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestPubSubModule("test", nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestPubSubModule("test", nil),
 			}),
 			errorString: "pubsub.publish topic error: not found",
 		},
 		{
 			name:    "non string topic",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"topic":  1,
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestPubSubModule("test", nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestPubSubModule("test", nil),
 			}),
 			errorString: "pubsub.publish topic error: not a string",
 		},
 		{
 			name:    "topic template syntax error",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"topic":  "{{",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestPubSubModule("test", nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestPubSubModule("test", nil),
 			}),
 			errorString: "template: topic:1: unclosed action",
 		},
 		{
 			name:    "topic template error",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"topic":  "{{.Data}}",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestPubSubModule("test", nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestPubSubModule("test", nil),
 			}),
 			errorString: "template: topic:1:2: executing \"topic\" at <.Data>: can't evaluate field Data in type processor.templateData",
 		},
 		{
 			name:    "no modules",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"topic":  "test",
@@ -175,35 +152,35 @@ func TestBadPubSubPublish(t *testing.T) {
 		},
 		{
 			name:    "module not found",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"topic":  "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{}),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{}),
 			errorString:   "pubsub.publish unable to find module with id: test",
 		},
 		{
 			name:    "module not a PubSubModule",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"topic":  "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestKVModule("test", nil, nil, nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestKVModule("test", nil, nil, nil),
 			}),
 			errorString: "pubsub.publish module with id test is not a PubSubModule",
 		},
 		{
 			name:    "module publish error",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"topic":  "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestPubSubModule("test", fmt.Errorf("publish error")),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestPubSubModule("test", fmt.Errorf("publish error")),
 			}),
 			errorString: "pubsub.publish error publishing: publish error",
 		},

@@ -1,63 +1,15 @@
 package processor_test
 
 import (
-	"context"
 	"fmt"
 	"reflect"
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/config"
+	"github.com/jwetzell/showbridge-go/internal/mock"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 )
-
-func NewTestKVModule(id string, presetValues map[string]any, getError error, setError error) *TestKVModule {
-	return &TestKVModule{
-		id:       id,
-		kvData:   presetValues,
-		getError: getError,
-		setError: setError,
-	}
-}
-
-type TestKVModule struct {
-	id       string
-	kvData   map[string]any
-	getError error
-	setError error
-}
-
-func (m *TestKVModule) Start(ctx context.Context, router routing.Router) error {
-	<-ctx.Done()
-	return nil
-}
-
-func (m *TestKVModule) Stop() {}
-
-func (m *TestKVModule) Get(ctx context.Context, key string) (any, error) {
-	if m.getError != nil {
-		return nil, m.getError
-	}
-	if m.kvData == nil {
-		return nil, nil
-	}
-	value, ok := m.kvData[key]
-	if !ok {
-		return nil, nil
-	}
-	return value, nil
-}
-
-func (m *TestKVModule) Set(ctx context.Context, key string, value any) error {
-	if m.setError != nil {
-		return m.setError
-	}
-	if m.kvData == nil {
-		m.kvData = make(map[string]any)
-	}
-	m.kvData[key] = value
-	return nil
-}
 
 func TestGoodKvGet(t *testing.T) {
 
@@ -99,8 +51,8 @@ func TestGoodKvGet(t *testing.T) {
 
 			got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{
 				Payload: testCase.payload,
-			}, testModuleManager(map[string]routing.Module{
-				"test": NewTestKVModule("test", testCase.presetValues, nil, nil),
+			}, mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestKVModule("test", testCase.presetValues, nil, nil),
 			}), nil)
 
 			if err != nil {
@@ -124,53 +76,53 @@ func TestBadKvGet(t *testing.T) {
 	}{
 		{
 			name:    "no module param",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"key": "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestKVModule("test", nil, nil, nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestKVModule("test", nil, nil, nil),
 			}),
 			errorString: "kv.get module error: not found",
 		},
 		{
 			name:    "non string module",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": 1,
 				"key":    "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestKVModule("test", nil, nil, nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestKVModule("test", nil, nil, nil),
 			}),
 			errorString: "kv.get module error: not a string",
 		},
 		{
 			name:    "no key param",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestKVModule("test", nil, nil, nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestKVModule("test", nil, nil, nil),
 			}),
 			errorString: "kv.get key error: not found",
 		},
 		{
 			name:    "non string key",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"key":    1,
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestKVModule("test", nil, nil, nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestKVModule("test", nil, nil, nil),
 			}),
 			errorString: "kv.get key error: not a string",
 		},
 		{
 			name:    "no modules",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"key":    "test",
@@ -180,35 +132,35 @@ func TestBadKvGet(t *testing.T) {
 		},
 		{
 			name:    "module not found",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"key":    "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{}),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{}),
 			errorString:   "kv.get unable to find module with id: test",
 		},
 		{
 			name:    "module not a kv module",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"key":    "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestDBModule("test"),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestDBModule("test"),
 			}),
 			errorString: "kv.get module with id test is not a KeyValueModule",
 		},
 		{
 			name:    "module get error",
-			payload: TestStruct{Data: "hello"},
+			payload: mock.TestStruct{Data: "hello"},
 			params: map[string]any{
 				"module": "test",
 				"key":    "test",
 			},
-			moduleManager: testModuleManager(map[string]routing.Module{
-				"test": NewTestKVModule("test", nil, fmt.Errorf("get error"), nil),
+			moduleManager: mock.TestModuleManager(map[string]routing.Module{
+				"test": mock.NewTestKVModule("test", nil, fmt.Errorf("get error"), nil),
 			}),
 			errorString: "kv.get error getting key: get error",
 		},

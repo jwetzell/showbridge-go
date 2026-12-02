@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/config"
+	"github.com/jwetzell/showbridge-go/internal/mock"
 	"github.com/jwetzell/showbridge-go/processor"
 	"github.com/jwetzell/showbridge-go/routing"
 	"github.com/stretchr/testify/require"
@@ -52,7 +53,7 @@ func TestBadFilterRate(t *testing.T) {
 			params: map[string]any{
 				// no rate parameter
 			},
-			payload:     TestStruct{},
+			payload:     mock.TestStruct{},
 			errorString: "filter.rate rate error: not found",
 		},
 		{
@@ -60,7 +61,7 @@ func TestBadFilterRate(t *testing.T) {
 			params: map[string]any{
 				"rate": "12345",
 			},
-			payload:     TestStruct{},
+			payload:     mock.TestStruct{},
 			errorString: "filter.rate rate error: not a number",
 		},
 	}
