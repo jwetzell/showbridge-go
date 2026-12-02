@@ -736,9 +736,9 @@
             "additionalProperties": false,
             "properties": {
               "duration": {
-                "description": "time in milliseconds between emitted events",
+                "description": "time between emitted events",
                 "title": "Duration",
-                "type": "integer"
+                "type": "string"
               }
             },
             "required": [
@@ -771,9 +771,9 @@
             "additionalProperties": false,
             "properties": {
               "duration": {
-                "description": "time in milliseconds before the timer fires",
+                "description": "time before the timer fires",
                 "title": "Duration",
-                "type": "integer"
+                "type": "string"
               }
             },
             "required": [

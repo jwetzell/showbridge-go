@@ -1566,9 +1566,9 @@
             "additionalProperties": false,
             "properties": {
               "duration": {
-                "description": "time to sleep in milliseconds",
+                "description": "time to sleep for",
                 "title": "Duration",
-                "type": "integer"
+                "type": "string"
               }
             },
             "required": [
