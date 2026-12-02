@@ -17,7 +17,7 @@ func TestGoodTimeTimer(t *testing.T) {
 		{
 			name: "minimal config",
 			params: map[string]any{
-				"duration": 2000,
+				"duration": "2s",
 			},
 		},
 	}
@@ -55,11 +55,16 @@ func TestBadTimeTimer(t *testing.T) {
 			errorString: "time.timer duration error: not found",
 		},
 		{
-			name: "non-number duration param",
+			name: "non-string duration param",
 			params: map[string]any{
-				"duration": "8000",
+				"duration": 8000,
 			},
-			errorString: "time.timer duration error: not a number",
+			errorString: "time.timer duration error: not a string",
+		},
+		{
+			name:        "invalid duration format",
+			params:      map[string]any{"duration": "invalid"},
+			errorString: "time.timer duration error: time: invalid duration \"invalid\"",
 		},
 	}
 

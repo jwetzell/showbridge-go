@@ -6,7 +6,7 @@ sidebar:
 ---
 import SchemaInfo from '../../../../components/SchemaInfo.astro';
 
-The `time.sleep` processor will sleep for the specified `duration` in milliseconds before passing the message to the next processor.
+The `time.sleep` processor will sleep for the specified [`duration`](https://pkg.go.dev/time#ParseDuration) before passing the message to the next processor.
 
 <SchemaInfo type="processor" id="time.sleep"/>
 
@@ -18,5 +18,5 @@ This would sleep for 5 seconds before passing the message to the next processor.
 - id: sleep
   type: time.sleep
   params:
-    duration: 5000
+    duration: 5s
 ```

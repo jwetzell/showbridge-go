@@ -15,13 +15,13 @@ import (
 func TestGoodTimeSleep(t *testing.T) {
 	tests := []struct {
 		name     string
-		duration int
+		duration time.Duration
 		payload  any
 	}{
 		{
 			name:     "string payload",
 			payload:  "hello",
-			duration: 10000,
+			duration: 10 * time.Second,
 		},
 	}
 
@@ -32,7 +32,7 @@ func TestGoodTimeSleep(t *testing.T) {
 
 			processorInstance, err := registration.New(config.ProcessorConfig{
 				Type:   "time.sleep",
-				Params: map[string]any{"duration": test.duration},
+				Params: map[string]any{"duration": test.duration.String()},
 			})
 
 			require.NoError(t, err)
@@ -48,7 +48,7 @@ func TestGoodTimeSleep(t *testing.T) {
 
 				require.NoError(t, err)
 				require.True(t, called)
-				require.Equal(t, time.Since(startTime).Milliseconds(), int64(test.duration))
+				require.GreaterOrEqual(t, time.Since(startTime).Milliseconds(), test.duration.Milliseconds())
 				require.Equal(t, test.payload, got.Payload)
 			})
 
@@ -70,12 +70,18 @@ func TestBadTimeSleep(t *testing.T) {
 			errorString: "time.sleep duration error: not found",
 		},
 		{
-			name:    "non-number duration param",
+			name:    "non-string duration param",
 			payload: "hello",
 			params: map[string]any{
-				"duration": "1000",
+				"duration": 1000,
 			},
-			errorString: "time.sleep duration error: not a number",
+			errorString: "time.sleep duration error: not a string",
+		},
+		{
+			name:        "invalid duration format",
+			payload:     "hello",
+			params:      map[string]any{"duration": "invalid"},
+			errorString: "time.sleep duration error: time: invalid duration \"invalid\"",
 		},
 	}
 

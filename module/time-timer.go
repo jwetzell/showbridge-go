@@ -22,8 +22,8 @@ func init() {
 			Properties: map[string]*jsonschema.Schema{
 				"duration": {
 					Title:       "Duration",
-					Description: "time in milliseconds before the timer fires",
-					Type:        "integer",
+					Description: "time before the timer fires",
+					Type:        "string",
 				},
 			},
 			Required:             []string{"duration"},
@@ -32,19 +32,22 @@ func init() {
 		New: func(config config.ModuleConfig) (routing.Module, error) {
 			moduleParams := config.Params
 
-			durationNum, err := moduleParams.GetInt("duration")
+			durationStr, err := moduleParams.GetString("duration")
 			if err != nil {
 				return nil, fmt.Errorf("time.timer duration error: %w", err)
 			}
-
-			return &TimeTimer{Duration: uint32(durationNum), config: config, logger: CreateLogger(config)}, nil
+			duration, err := time.ParseDuration(durationStr)
+			if err != nil {
+				return nil, fmt.Errorf("time.timer duration error: %w", err)
+			}
+			return &TimeTimer{Duration: duration, config: config, logger: CreateLogger(config)}, nil
 		},
 	})
 }
 
 type TimeTimer struct {
 	config   config.ModuleConfig
-	Duration uint32
+	Duration time.Duration
 	ctx      context.Context
 	router   routing.Router
 	timer    *time.Timer
@@ -61,7 +64,7 @@ func (t *TimeTimer) Start(ctx context.Context, router routing.Router) error {
 	t.ctx = moduleContext
 	t.cancel = cancel
 
-	t.timer = time.NewTimer(time.Millisecond * time.Duration(t.Duration))
+	t.timer = time.NewTimer(t.Duration)
 	t.mu.Unlock()
 	for t.ctx.Err() == nil {
 		select {

@@ -22,8 +22,8 @@ func init() {
 			Properties: map[string]*jsonschema.Schema{
 				"duration": {
 					Title:       "Duration",
-					Description: "time in milliseconds between emitted events",
-					Type:        "integer",
+					Description: "time between emitted events",
+					Type:        "string",
 				},
 			},
 			Required:             []string{"duration"},
@@ -32,18 +32,22 @@ func init() {
 		New: func(config config.ModuleConfig) (routing.Module, error) {
 			moduleParams := config.Params
 
-			durationInt, err := moduleParams.GetInt("duration")
+			durationStr, err := moduleParams.GetString("duration")
 			if err != nil {
 				return nil, fmt.Errorf("time.interval duration error: %w", err)
 			}
-			return &TimeInterval{Duration: uint32(durationInt), config: config, logger: CreateLogger(config)}, nil
+			duration, err := time.ParseDuration(durationStr)
+			if err != nil {
+				return nil, fmt.Errorf("time.interval duration error: %w", err)
+			}
+			return &TimeInterval{Duration: duration, config: config, logger: CreateLogger(config)}, nil
 		},
 	})
 }
 
 type TimeInterval struct {
 	config   config.ModuleConfig
-	Duration uint32
+	Duration time.Duration
 	ctx      context.Context
 	router   routing.Router
 	ticker   *time.Ticker
@@ -60,7 +64,7 @@ func (i *TimeInterval) Start(ctx context.Context, router routing.Router) error {
 	i.ctx = moduleContext
 	i.cancel = cancel
 
-	ticker := time.NewTicker(time.Millisecond * time.Duration(i.Duration))
+	ticker := time.NewTicker(i.Duration)
 	i.ticker = ticker
 	i.mu.Unlock()
 

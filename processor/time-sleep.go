@@ -20,8 +20,8 @@ func init() {
 			Properties: map[string]*jsonschema.Schema{
 				"duration": {
 					Title:       "Duration",
-					Description: "time to sleep in milliseconds",
-					Type:        "integer",
+					Description: "time to sleep for",
+					Type:        "string",
 				},
 			},
 			Required:             []string{"duration"},
@@ -30,12 +30,16 @@ func init() {
 		New: func(config config.ProcessorConfig) (routing.Processor, error) {
 			processorParams := config.Params
 
-			durationNum, err := processorParams.GetInt("duration")
+			durationStr, err := processorParams.GetString("duration")
+			if err != nil {
+				return nil, fmt.Errorf("time.sleep duration error: %w", err)
+			}
+			duration, err := time.ParseDuration(durationStr)
 			if err != nil {
 				return nil, fmt.Errorf("time.sleep duration error: %w", err)
 			}
 
-			return &TimeSleep{config: config, Duration: time.Millisecond * time.Duration(durationNum)}, nil
+			return &TimeSleep{config: config, Duration: duration}, nil
 		},
 	})
 }
