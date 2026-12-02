@@ -19,7 +19,7 @@ func TestGoodNewModule(t *testing.T) {
 				Id:   "test-module",
 				Type: "time.timer",
 				Params: config.Params{
-					"duration": 1000,
+					"duration": "1s",
 				},
 			},
 		},

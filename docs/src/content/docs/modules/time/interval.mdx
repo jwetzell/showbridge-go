@@ -5,7 +5,7 @@ sidebar:
 ---
 import SchemaInfo from '../../../../components/SchemaInfo.astro';
 
-The `time.interval` module emits a message at a specified duration. Sending any message to this module will reset the interval timer.
+The `time.interval` module emits a message at a specified interval defined by the [`duration`](https://pkg.go.dev/time#ParseDuration) parameter.
 
 <SchemaInfo type="module" id="time.interval"/>
 
@@ -17,5 +17,5 @@ Emits a message every 3 seconds
 - id: every3Secs
   type: time.interval
     params:
-      duration: 3000
+      duration: 3s
 ```
