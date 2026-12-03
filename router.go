@@ -43,30 +43,6 @@ func (r *Router) addModule(moduleDecl config.ModuleConfig) error {
 	return nil
 }
 
-func (r *Router) startModule(ctx context.Context, moduleId string) error {
-	moduleInstance := r.getModule(moduleId)
-	if moduleInstance == nil {
-		return errors.New("module id not found")
-	}
-	r.moduleWait.Go(func() {
-		err := moduleInstance.Start(ctx, r)
-		if err != nil {
-			// TODO(jwetzell): propagate module run errors better
-			r.logger.Error("error encountered running module", "moduleId", moduleId, "error", err)
-		}
-	})
-	return nil
-}
-
-func (r *Router) stopModule(moduleId string) error {
-	moduleInstance := r.getModule(moduleId)
-	if moduleInstance == nil {
-		return errors.New("module id not found")
-	}
-	moduleInstance.Stop()
-	return nil
-}
-
 // TODO(jwetzell): support removing route
 func (r *Router) addRoute(routeDecl config.RouteConfig) error {
 
@@ -76,14 +52,6 @@ func (r *Router) addRoute(routeDecl config.RouteConfig) error {
 	}
 	r.RouteInstances = append(r.RouteInstances, routeInstance)
 	return nil
-}
-
-func (r *Router) getModule(moduleId string) routing.Module {
-	moduleInstance, ok := r.ModuleInstances[moduleId]
-	if !ok {
-		return nil
-	}
-	return moduleInstance
 }
 
 func NewRouter(routerConfig config.Config) (*Router, []config.ModuleError, []config.RouteError) {
@@ -206,21 +174,20 @@ func (r *Router) HandleInput(ctx context.Context, sourceId string, inputPayload 
 }
 
 func (r *Router) startModules() {
-	for moduleId := range r.ModuleInstances {
-		// TODO(jwetzell): handle module run errors
-		err := r.startModule(r.Context, moduleId)
-		if err != nil {
-			r.logger.Error("error starting module", "moduleId", moduleId, "error", err)
-		}
+	for moduleId, moduleInstance := range r.ModuleInstances {
+		r.moduleWait.Go(func() {
+			err := moduleInstance.Start(r.Context, r)
+			if err != nil {
+				// TODO(jwetzell): propagate module run errors somewhere?
+				r.logger.Error("error encountered running module", "moduleId", moduleId, "error", err)
+			}
+		})
 	}
 }
 
 func (r *Router) stopModules() {
-	for moduleId := range r.ModuleInstances {
-		// TODO(jwetzell): handle module stop errors?
-		err := r.stopModule(moduleId)
-		if err != nil {
-			r.logger.Error("error stopping module", "moduleId", moduleId, "error", err)
-		}
+	for _, moduleInstance := range r.ModuleInstances {
+		// TODO(jwetzell): should module stop return errors and should it take a context?
+		moduleInstance.Stop()
 	}
 }
