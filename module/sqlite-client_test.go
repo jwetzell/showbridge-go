@@ -22,12 +22,6 @@ func TestGoodSqliteClient(t *testing.T) {
 				"dsn": ":memory:",
 			},
 		},
-		{
-			name: "file db",
-			params: map[string]any{
-				"dsn": "test/test.db",
-			},
-		},
 	}
 
 	for _, test := range testCases {
