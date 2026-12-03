@@ -7,14 +7,13 @@ import (
 	"github.com/jwetzell/showbridge-go/internal/mock"
 	"github.com/jwetzell/showbridge-go/module"
 	"github.com/jwetzell/showbridge-go/routing"
+	"github.com/stretchr/testify/require"
 )
 
 func TestModuleBadRegistrationNoType(t *testing.T) {
 	defer func() {
 		r := recover()
-		if r == nil {
-			t.Fatalf("module registration should have panicked but did not")
-		}
+		require.NotNil(t, r)
 	}()
 
 	module.RegisterModule(module.ModuleRegistration{
@@ -28,9 +27,7 @@ func TestModuleBadRegistrationNoType(t *testing.T) {
 func TestModuleBadRegistrationNoNew(t *testing.T) {
 	defer func() {
 		r := recover()
-		if r == nil {
-			t.Fatalf("processor registration should have panicked but did not")
-		}
+		require.NotNil(t, r)
 	}()
 
 	module.RegisterModule(module.ModuleRegistration{
@@ -42,9 +39,7 @@ func TestModuleBadRegistrationNoNew(t *testing.T) {
 func TestModuleBadRegistrationExistingType(t *testing.T) {
 	defer func() {
 		r := recover()
-		if r == nil {
-			t.Fatalf("processor registration should have panicked but did not")
-		}
+		require.NotNil(t, r)
 	}()
 
 	module.RegisterModule(module.ModuleRegistration{

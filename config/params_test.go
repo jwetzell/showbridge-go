@@ -2,12 +2,10 @@ package config_test
 
 import (
 	"encoding/json"
-	"errors"
-	"reflect"
-	"slices"
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/config"
+	"github.com/stretchr/testify/require"
 )
 
 func TestGoodStringParamsJSON(t *testing.T) {
@@ -29,16 +27,10 @@ func TestGoodStringParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
+			require.NoError(t, err)
 			value, err := params.GetString(testCase.key)
-			if err != nil {
-				t.Fatalf("GetString returned error: %v", err)
-			}
-			if value != testCase.expected {
-				t.Fatalf("GetString	 got %s, expected %s", value, testCase.expected)
-			}
+			require.NoError(t, err)
+			require.Equal(t, testCase.expected, value)
 		})
 	}
 }
@@ -68,16 +60,10 @@ func TestBadStringParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
-			value, err := params.GetString(testCase.key)
-			if err == nil {
-				t.Fatalf("GetString expected to fail but succeeded, got: %v", value)
-			}
-			if !errors.Is(err, testCase.returnError) {
-				t.Fatalf("GetString got error '%s', expected '%s'", err, testCase.returnError)
-			}
+			require.NoError(t, err)
+			_, err = params.GetString(testCase.key)
+			require.Error(t, err)
+			require.EqualError(t, err, testCase.returnError.Error())
 		})
 	}
 }
@@ -101,16 +87,10 @@ func TestGoodIntParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
+			require.NoError(t, err)
 			value, err := params.GetInt(testCase.key)
-			if err != nil {
-				t.Fatalf("GetInt returned error: %v", err)
-			}
-			if value != testCase.expected {
-				t.Fatalf("GetInt got %d, expected %d", value, testCase.expected)
-			}
+			require.NoError(t, err)
+			require.Equal(t, testCase.expected, value)
 		})
 	}
 }
@@ -140,16 +120,10 @@ func TestBadIntParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
-			value, err := params.GetInt(testCase.key)
-			if err == nil {
-				t.Fatalf("GetInt expected to fail but succeeded, got: %v", value)
-			}
-			if !errors.Is(err, testCase.returnError) {
-				t.Fatalf("GetInt got error '%s', expected '%s'", err, testCase.returnError)
-			}
+			require.NoError(t, err)
+			_, err = params.GetInt(testCase.key)
+			require.Error(t, err)
+			require.EqualError(t, err, testCase.returnError.Error())
 		})
 	}
 }
@@ -179,16 +153,10 @@ func TestGoodFloat32ParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
+			require.NoError(t, err)
 			value, err := params.GetFloat32(testCase.key)
-			if err != nil {
-				t.Fatalf("GetFloat32 returned error: %v", err)
-			}
-			if value != testCase.expected {
-				t.Fatalf("GetFloat32 got %f, expected %f", value, testCase.expected)
-			}
+			require.NoError(t, err)
+			require.Equal(t, testCase.expected, value)
 		})
 	}
 }
@@ -218,16 +186,10 @@ func TestBadFloat32ParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
-			value, err := params.GetFloat32(testCase.key)
-			if err == nil {
-				t.Fatalf("GetFloat32 expected to fail but succeeded, got: %v", value)
-			}
-			if !errors.Is(err, testCase.returnError) {
-				t.Fatalf("GetFloat32 got error '%s', expected '%s'", err, testCase.returnError)
-			}
+			require.NoError(t, err)
+			_, err = params.GetFloat32(testCase.key)
+			require.Error(t, err)
+			require.EqualError(t, err, testCase.returnError.Error())
 		})
 	}
 }
@@ -257,16 +219,10 @@ func TestGoodFloat64ParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
+			require.NoError(t, err)
 			value, err := params.GetFloat64(testCase.key)
-			if err != nil {
-				t.Fatalf("GetFloat64 returned error: %v", err)
-			}
-			if value != testCase.expected {
-				t.Fatalf("GetFloat64 got %f, expected %f", value, testCase.expected)
-			}
+			require.NoError(t, err)
+			require.Equal(t, testCase.expected, value)
 		})
 	}
 }
@@ -296,16 +252,10 @@ func TestBadFloat64ParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
-			value, err := params.GetFloat64(testCase.key)
-			if err == nil {
-				t.Fatalf("GetFloat64 expected to fail but succeeded, got: %v", value)
-			}
-			if !errors.Is(err, testCase.returnError) {
-				t.Fatalf("GetFloat64 got error '%s', expected '%s'", err, testCase.returnError)
-			}
+			require.NoError(t, err)
+			_, err = params.GetFloat64(testCase.key)
+			require.Error(t, err)
+			require.EqualError(t, err, testCase.returnError.Error())
 		})
 	}
 }
@@ -329,16 +279,10 @@ func TestGoodBoolParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
+			require.NoError(t, err)
 			value, err := params.GetBool(testCase.key)
-			if err != nil {
-				t.Fatalf("GetBool returned error: %v", err)
-			}
-			if value != testCase.expected {
-				t.Fatalf("GetBool got %t, expected %t", value, testCase.expected)
-			}
+			require.NoError(t, err)
+			require.Equal(t, testCase.expected, value)
 		})
 	}
 }
@@ -368,16 +312,10 @@ func TestBadBoolParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
-			value, err := params.GetBool(testCase.key)
-			if err == nil {
-				t.Fatalf("GetBool expected to fail but succeeded, got: %v", value)
-			}
-			if !errors.Is(err, testCase.returnError) {
-				t.Fatalf("GetBool got error '%s', expected '%s'", err, testCase.returnError)
-			}
+			require.NoError(t, err)
+			_, err = params.GetBool(testCase.key)
+			require.Error(t, err)
+			require.EqualError(t, err, testCase.returnError.Error())
 		})
 	}
 }
@@ -401,16 +339,10 @@ func TestGoodStringSliceParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
+			require.NoError(t, err)
 			value, err := params.GetStringSlice(testCase.key)
-			if err != nil {
-				t.Fatalf("GetStringSlice returned error: %v", err)
-			}
-			if !slices.Equal(value, testCase.expected) {
-				t.Fatalf("GetStringSlice got %v, expected %v", value, testCase.expected)
-			}
+			require.NoError(t, err)
+			require.Equal(t, testCase.expected, value)
 		})
 	}
 }
@@ -446,16 +378,10 @@ func TestBadStringSliceParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
-			value, err := params.GetStringSlice(testCase.key)
-			if err == nil {
-				t.Fatalf("GetStringSlice expected to fail but succeeded, got: %v", value)
-			}
-			if !errors.Is(err, testCase.returnError) {
-				t.Fatalf("GetStringSlice got error '%s', expected '%s'", err, testCase.returnError)
-			}
+			require.NoError(t, err)
+			_, err = params.GetStringSlice(testCase.key)
+			require.Error(t, err)
+			require.EqualError(t, err, testCase.returnError.Error())
 		})
 	}
 }
@@ -485,16 +411,10 @@ func TestGoodIntSliceParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
+			require.NoError(t, err)
 			value, err := params.GetIntSlice(testCase.key)
-			if err != nil {
-				t.Fatalf("GetIntSlice returned error: %v", err)
-			}
-			if !slices.Equal(value, testCase.expected) {
-				t.Fatalf("GetIntSlice got %v, expected %v", value, testCase.expected)
-			}
+			require.NoError(t, err)
+			require.Equal(t, testCase.expected, value)
 		})
 	}
 }
@@ -530,16 +450,10 @@ func TestBadIntSliceParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
-			value, err := params.GetIntSlice(testCase.key)
-			if err == nil {
-				t.Fatalf("GetIntSlice expected to fail but succeeded, got: %v", value)
-			}
-			if !errors.Is(err, testCase.returnError) {
-				t.Fatalf("GetIntSlice got error '%s', expected '%s'", err, testCase.returnError)
-			}
+			require.NoError(t, err)
+			_, err = params.GetIntSlice(testCase.key)
+			require.Error(t, err)
+			require.EqualError(t, err, testCase.returnError.Error())
 		})
 	}
 }
@@ -563,16 +477,10 @@ func TestGoodMapSliceParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
+			require.NoError(t, err)
 			value, err := params.GetMapSlice(testCase.key)
-			if err != nil {
-				t.Fatalf("GetMapSlice returned error: %v", err)
-			}
-			if !reflect.DeepEqual(value, testCase.expected) {
-				t.Fatalf("GetMapSlice got %v, expected %v", value, testCase.expected)
-			}
+			require.NoError(t, err)
+			require.Equal(t, testCase.expected, value)
 		})
 	}
 }
@@ -608,16 +516,10 @@ func TestBadMapSliceParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
-			value, err := params.GetMapSlice(testCase.key)
-			if err == nil {
-				t.Fatalf("GetMapSlice expected to fail but succeeded, got: %v", value)
-			}
-			if !errors.Is(err, testCase.returnError) {
-				t.Fatalf("GetMapSlice got error '%s', expected '%s'", err, testCase.returnError)
-			}
+			require.NoError(t, err)
+			_, err = params.GetMapSlice(testCase.key)
+			require.Error(t, err)
+			require.EqualError(t, err, testCase.returnError.Error())
 		})
 	}
 }
@@ -641,16 +543,10 @@ func TestGoodStringMapParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
+			require.NoError(t, err)
 			value, err := params.GetStringMap(testCase.key)
-			if err != nil {
-				t.Fatalf("GetStringMap returned error: %v", err)
-			}
-			if !reflect.DeepEqual(value, testCase.expected) {
-				t.Fatalf("GetStringMap got %v, expected %v", value, testCase.expected)
-			}
+			require.NoError(t, err)
+			require.Equal(t, testCase.expected, value)
 		})
 	}
 }
@@ -686,16 +582,10 @@ func TestBadStringMapParamsJSON(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 			params := config.Params{}
 			err := json.Unmarshal([]byte(testCase.paramsJSON), &params)
-			if err != nil {
-				t.Fatalf("Failed to unmarshal params JSON: %v", err)
-			}
-			value, err := params.GetStringMap(testCase.key)
-			if err == nil {
-				t.Fatalf("GetStringMap expected to fail but succeeded, got: %v", value)
-			}
-			if !errors.Is(err, testCase.returnError) {
-				t.Fatalf("GetStringMap got error '%s', expected '%s'", err, testCase.returnError)
-			}
+			require.NoError(t, err)
+			_, err = params.GetStringMap(testCase.key)
+			require.Error(t, err)
+			require.EqualError(t, err, testCase.returnError.Error())
 		})
 	}
 }

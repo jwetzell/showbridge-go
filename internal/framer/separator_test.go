@@ -1,10 +1,10 @@
 package framer_test
 
 import (
-	"slices"
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/internal/framer"
+	"github.com/stretchr/testify/require"
 )
 
 func TestGoodSeparatorFramerDecode(t *testing.T) {
@@ -64,17 +64,8 @@ func TestGoodSeparatorFramerDecode(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			frames := test.framer.Decode(test.input)
-			if len(frames) != len(test.expected) {
-				t.Fatalf("separator framer got %d frames, expected %d", len(frames), len(test.expected))
-			}
-			for i, frame := range frames {
-				if !slices.Equal(frame, test.expected[i]) {
-					t.Errorf("separator framer frame %d got %s, expected %s", i, frame, test.expected[i])
-				}
-			}
-			if !slices.Equal(test.framer.Buffer(), test.buffer) {
-				t.Fatalf("separator framer buffer got %s, expected %s", test.framer.Buffer(), test.buffer)
-			}
+			require.Equal(t, test.expected, frames)
+			require.Equal(t, test.buffer, test.framer.Buffer())
 		})
 	}
 }
@@ -109,9 +100,7 @@ func TestGoodSeparatorFramerEncode(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			frame := test.framer.Encode(test.input)
-			if !slices.Equal(frame, test.expected) {
-				t.Fatalf("separator framer got %s, expected %s", frame, test.expected)
-			}
+			require.Equal(t, test.expected, frame)
 		})
 	}
 }
@@ -119,12 +108,7 @@ func TestGoodSeparatorFramerEncode(t *testing.T) {
 func TestSeparatorFrameBuffer(t *testing.T) {
 	framer := framer.GetFramer("LF")
 	framer.Decode([]byte("Hello\nWorld\nThis is a test\nextra"))
-	if !slices.Equal(framer.Buffer(), []byte("extra")) {
-		t.Fatalf("separator framer buffer got %s, expected %s", framer.Buffer(), []byte("extra"))
-	}
-
+	require.Equal(t, []byte("extra"), framer.Buffer())
 	framer.Clear()
-	if !slices.Equal(framer.Buffer(), []byte{}) {
-		t.Fatalf("separator framer buffer got %s, expected empty slice", framer.Buffer())
-	}
+	require.Equal(t, []byte{}, framer.Buffer())
 }

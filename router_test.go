@@ -3,7 +3,6 @@ package showbridge_test
 import (
 	"context"
 	"log/slog"
-	"reflect"
 	"sync"
 	"testing"
 
@@ -11,6 +10,7 @@ import (
 	"github.com/jwetzell/showbridge-go/config"
 	"github.com/jwetzell/showbridge-go/module"
 	"github.com/jwetzell/showbridge-go/routing"
+	"github.com/stretchr/testify/require"
 )
 
 func init() {
@@ -71,17 +71,9 @@ func TestNewRouter(t *testing.T) {
 
 	router, moduleErrors, routeErrors := showbridge.NewRouter(routerConfig)
 
-	if moduleErrors != nil {
-		t.Fatalf("router should not have returned any module errors: %v", moduleErrors)
-	}
-
-	if routeErrors != nil {
-		t.Fatalf("router should not have returned any route errors: %v", routeErrors)
-	}
-
-	if !reflect.DeepEqual(routerConfig, router.GetRunningConfig()) {
-		t.Fatalf("router running config did not match expected, got: %v, expected: %v", router.GetRunningConfig(), routerConfig)
-	}
+	require.Nil(t, moduleErrors)
+	require.Nil(t, routeErrors)
+	require.Equal(t, routerConfig, router.GetRunningConfig())
 }
 
 func TestNewRouterNoModuleId(t *testing.T) {
@@ -96,9 +88,7 @@ func TestNewRouterNoModuleId(t *testing.T) {
 
 	_, moduleErrors, _ := showbridge.NewRouter(routerConfig)
 
-	if moduleErrors == nil {
-		t.Fatalf("router should have returned 'unknown module' module errors")
-	}
+	require.NotNil(t, moduleErrors)
 }
 
 func TestNewRouterUnknownModuleType(t *testing.T) {
@@ -113,9 +103,7 @@ func TestNewRouterUnknownModuleType(t *testing.T) {
 
 	_, moduleErrors, _ := showbridge.NewRouter(routerConfig)
 
-	if moduleErrors == nil {
-		t.Fatalf("router should have returned 'unknown module' module errors")
-	}
+	require.NotNil(t, moduleErrors)
 }
 
 func TestNewRouterDuplicateModuleId(t *testing.T) {
@@ -134,17 +122,10 @@ func TestNewRouterDuplicateModuleId(t *testing.T) {
 
 	_, moduleErrors, _ := showbridge.NewRouter(routerConfig)
 
-	if moduleErrors == nil {
-		t.Fatalf("router should have returned module error")
-	}
+	require.NotNil(t, moduleErrors)
+	require.Len(t, moduleErrors, 1)
 
-	if len(moduleErrors) != 1 {
-		t.Fatalf("router should have returned exactly 1 module error, got: %d", len(moduleErrors))
-	}
-
-	if moduleErrors[0].Error != "module id already exists" {
-		t.Fatalf("module error did not match expected, got: %s", moduleErrors[0].Error)
-	}
+	require.Equal(t, "module id already exists", moduleErrors[0].Error)
 }
 
 func TestNewRouterRouteWithUnknwonProcessor(t *testing.T) {
@@ -169,15 +150,9 @@ func TestNewRouterRouteWithUnknwonProcessor(t *testing.T) {
 
 	_, _, routeErrors := showbridge.NewRouter(routerConfig)
 
-	if routeErrors == nil {
-		t.Fatalf("router should have returned a route error")
-	}
+	require.NotNil(t, routeErrors)
 
-	if len(routeErrors) != 1 {
-		t.Fatalf("router should have returned exactly 1 route error, got: %d", len(routeErrors))
-	}
+	require.Len(t, routeErrors, 1)
 
-	if routeErrors[0].Error != "problem loading processor registration for processor type: asdfasdf" {
-		t.Fatalf("route error did not match expected, got: %s", routeErrors[0].Error)
-	}
+	require.Equal(t, "problem loading processor registration for processor type: asdfasdf", routeErrors[0].Error)
 }

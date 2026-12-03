@@ -7,6 +7,7 @@ import (
 
 	"github.com/jwetzell/showbridge-go/config"
 	"github.com/jwetzell/showbridge-go/module"
+	"github.com/stretchr/testify/require"
 )
 
 func TestBadMIDIInput(t *testing.T) {
@@ -31,9 +32,7 @@ func TestBadMIDIInput(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 
 			registration, ok := module.GetModuleRegistration("midi.input")
-			if !ok {
-				t.Fatalf("midi.input module not registered")
-			}
+			require.True(t, ok)
 
 			moduleInstance, err := registration.New(config.ModuleConfig{
 				Id:     "test",
@@ -42,21 +41,14 @@ func TestBadMIDIInput(t *testing.T) {
 			})
 
 			if err != nil {
-				if test.errorString != err.Error() {
-					t.Fatalf("midi.input got error '%s', expected '%s'", err.Error(), test.errorString)
-				}
+				require.EqualError(t, err, test.errorString)
 				return
 			}
 
 			err = moduleInstance.Start(t.Context(), nil)
 
-			if err == nil {
-				t.Fatalf("midi.input expected to fail")
-			}
-
-			if err.Error() != test.errorString {
-				t.Fatalf("midi.input got error '%s', expected '%s'", err.Error(), test.errorString)
-			}
+			require.Error(t, err)
+			require.EqualError(t, err, test.errorString)
 		})
 	}
 }

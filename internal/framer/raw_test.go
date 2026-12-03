@@ -1,10 +1,10 @@
 package framer_test
 
 import (
-	"slices"
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/internal/framer"
+	"github.com/stretchr/testify/require"
 )
 
 func TestGoodRawFramerDecode(t *testing.T) {
@@ -27,14 +27,7 @@ func TestGoodRawFramerDecode(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			frames := test.framer.Decode(test.input)
-			if len(frames) != len(test.expected) {
-				t.Fatalf("raw framer got %d frames, expected %d", len(frames), len(test.expected))
-			}
-			for i, frame := range frames {
-				if !slices.Equal(frame, test.expected[i]) {
-					t.Errorf("raw framer frame %d got %s, expected %s", i, frame, test.expected[i])
-				}
-			}
+			require.Equal(t, test.expected, frames)
 		})
 	}
 }
@@ -57,9 +50,7 @@ func TestGoodRawFramerEncode(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			frame := test.framer.Encode(test.input)
-			if !slices.Equal(frame, test.expected) {
-				t.Fatalf("raw frame encode got %s, expected %s", frame, test.expected)
-			}
+			require.Equal(t, test.expected, frame)
 		})
 	}
 }
@@ -68,11 +59,7 @@ func TestRawFramerBuffer(t *testing.T) {
 	framer := framer.GetFramer("RAW")
 	framer.Decode([]byte("Hello, World!"))
 
-	if !slices.Equal(framer.Buffer(), []byte{}) {
-		t.Fatalf("raw framer buffer got %s, expected empty", framer.Buffer())
-	}
+	require.Equal(t, []byte{}, framer.Buffer())
 	framer.Clear()
-	if !slices.Equal(framer.Buffer(), []byte{}) {
-		t.Fatalf("raw framer buffer got %s, expected empty after clear", framer.Buffer())
-	}
+	require.Equal(t, []byte{}, framer.Buffer())
 }

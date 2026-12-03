@@ -1,10 +1,10 @@
 package schema_test
 
 import (
-	"reflect"
 	"testing"
 
 	"github.com/jwetzell/showbridge-go/schema"
+	"github.com/stretchr/testify/require"
 )
 
 func TestGoodApplyDefaults(t *testing.T) {
@@ -31,13 +31,8 @@ func TestGoodApplyDefaults(t *testing.T) {
 
 			err := schema.ApplyDefaults(testCase.input)
 
-			if err != nil {
-				t.Fatalf("ApplyDefaults returned error: %v", err)
-			}
-
-			if !reflect.DeepEqual(*testCase.input, testCase.expected) {
-				t.Fatalf("got %+v, expected %+v", *testCase.input, testCase.expected)
-			}
+			require.NoError(t, err)
+			require.Equal(t, testCase.expected, *testCase.input)
 		})
 	}
 
@@ -59,9 +54,7 @@ func TestGoodValidateConfig(t *testing.T) {
 		t.Run(testCase.name, func(t *testing.T) {
 
 			err := schema.ValidateConfig(testCase.input)
-			if err != nil {
-				t.Fatalf("ValidateConfig returned error: %v", err)
-			}
+			require.NoError(t, err)
 		})
 	}
 
