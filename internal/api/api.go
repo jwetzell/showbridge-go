@@ -5,12 +5,12 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
 	"sync"
 	"time"
 
+	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/jwetzell/showbridge-go/config"
 	"github.com/jwetzell/showbridge-go/schema"
 )
@@ -40,10 +40,11 @@ func (as *ApiServer) Start(config config.ApiConfig) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", as.handleHealthHTTP)
 	mux.HandleFunc("/api/v1/config", as.handleConfigHTTP)
-	mux.HandleFunc("/config.schema.json", handleConfigSchema)
-	mux.HandleFunc("/routes.schema.json", handleRoutesSchema)
-	mux.HandleFunc("/modules.schema.json", handleModulesSchema)
-	mux.HandleFunc("/processors.schema.json", handleProcessorsSchema)
+	mux.HandleFunc("/config.schema.json", handleSchema(&schema.ConfigSchema))
+	mux.HandleFunc("/routes.schema.json", handleSchema(&schema.RoutesConfigSchema))
+	mux.HandleFunc("/modules.schema.json", handleSchema(schema.GetModulesSchema()))
+	mux.HandleFunc("/processors.schema.json", handleSchema(schema.GetProcessorsSchema()))
+	mux.HandleFunc("/framer.schema.json", handleSchema(schema.GetFramerSchema()))
 
 	as.serverMu.Lock()
 	defer as.serverMu.Unlock()
@@ -108,167 +109,37 @@ func (as *ApiServer) handleConfigHTTP(w http.ResponseWriter, req *http.Request) 
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(configJSON)
-	case http.MethodPut:
-		// TODO(jwetzell): again way too much marshaling
-		cfgBytes, err := io.ReadAll(req.Body)
-		if err != nil {
-			http.Error(w, "Bad request", http.StatusBadRequest)
-			return
-		}
-		cfgMap := make(map[string]any)
-		err = json.Unmarshal(cfgBytes, &cfgMap)
-		if err != nil {
-			http.Error(w, "Bad request", http.StatusBadRequest)
-			return
-		}
+	case http.MethodOptions:
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		w.WriteHeader(http.StatusOK)
+	default:
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.WriteHeader(http.StatusMethodNotAllowed)
+	}
+}
 
-		err = schema.ApplyDefaults(&cfgMap)
-
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
-			return
-		}
-
-		err = schema.ValidateConfig(cfgMap)
-
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusBadRequest)
-			return
-		}
-
-		validCfgBytes, err := json.Marshal(cfgMap)
-		if err != nil {
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
-			return
-		}
-
-		var newConfig config.Config
-		err = json.Unmarshal(validCfgBytes, &newConfig)
-		if err != nil {
-			http.Error(w, "Bad request", http.StatusBadRequest)
-			return
-		}
-		moduleErrors, routeErrors, err := as.configurableRouter.UpdateConfig(newConfig, true)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusConflict)
-			return
-		}
-		if len(moduleErrors) > 0 || len(routeErrors) > 0 {
-			errorResponse := struct {
-				ModuleErrors []config.ModuleError `json:"moduleErrors,omitempty"`
-				RouteErrors  []config.RouteError  `json:"routeErrors,omitempty"`
-			}{
-				ModuleErrors: moduleErrors,
-				RouteErrors:  routeErrors,
-			}
-			errorResponseJSON, err := json.Marshal(errorResponse)
+func handleSchema(schema *jsonschema.Schema) http.HandlerFunc {
+	return func(w http.ResponseWriter, req *http.Request) {
+		switch req.Method {
+		case http.MethodGet:
+			schemaJSON, err := json.Marshal(schema)
 			if err != nil {
 				http.Error(w, "Internal server error", http.StatusInternalServerError)
 				return
 			}
 			w.Header().Set("Access-Control-Allow-Origin", "*")
 			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusBadRequest)
-			w.Write(errorResponseJSON)
-			return
+			w.Write(schemaJSON)
+		case http.MethodOptions:
+			w.Header().Set("Access-Control-Allow-Origin", "*")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+			w.WriteHeader(http.StatusOK)
+		default:
+			w.Header().Set("Access-Control-Allow-Origin", "*")
+			w.WriteHeader(http.StatusMethodNotAllowed)
 		}
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.WriteHeader(http.StatusOK)
-	case http.MethodOptions:
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, PUT, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-		w.WriteHeader(http.StatusOK)
-	default:
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.WriteHeader(http.StatusMethodNotAllowed)
-	}
-}
-
-func handleConfigSchema(w http.ResponseWriter, req *http.Request) {
-	switch req.Method {
-	case http.MethodGet:
-		schemaJSON, err := json.Marshal(schema.ConfigSchema)
-		if err != nil {
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Content-Type", "application/json")
-		w.Write(schemaJSON)
-	case http.MethodOptions:
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-		w.WriteHeader(http.StatusOK)
-	default:
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.WriteHeader(http.StatusMethodNotAllowed)
-	}
-}
-
-func handleRoutesSchema(w http.ResponseWriter, req *http.Request) {
-	switch req.Method {
-	case http.MethodGet:
-		schemaJSON, err := json.Marshal(schema.RoutesConfigSchema)
-		if err != nil {
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Content-Type", "application/json")
-		w.Write(schemaJSON)
-	case http.MethodOptions:
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-		w.WriteHeader(http.StatusOK)
-	default:
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.WriteHeader(http.StatusMethodNotAllowed)
-	}
-}
-
-func handleModulesSchema(w http.ResponseWriter, req *http.Request) {
-	switch req.Method {
-	case http.MethodGet:
-		schemaJSON, err := json.Marshal(schema.GetModulesSchema())
-		if err != nil {
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Content-Type", "application/json")
-		w.Write(schemaJSON)
-	case http.MethodOptions:
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-		w.WriteHeader(http.StatusOK)
-	default:
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.WriteHeader(http.StatusMethodNotAllowed)
-	}
-}
-
-func handleProcessorsSchema(w http.ResponseWriter, req *http.Request) {
-	switch req.Method {
-	case http.MethodGet:
-		schemaJSON, err := json.Marshal(schema.GetProcessorsSchema())
-		if err != nil {
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
-			return
-		}
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Content-Type", "application/json")
-		w.Write(schemaJSON)
-	case http.MethodOptions:
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-		w.WriteHeader(http.StatusOK)
-	default:
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.WriteHeader(http.StatusMethodNotAllowed)
 	}
 }
