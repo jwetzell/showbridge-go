@@ -25,6 +25,12 @@ tasks:
     failfast: true
     cmds:
       - go build -o {{.OUTPUT}} -ldflags="-s -w -X main.version={{.VERSION}}" ./cmd/showbridge 
+  cmd:docker:
+    desc: Build the Docker image for showbridge
+    deps: [test:all]
+    failfast: true
+    cmds:
+      - docker build --build-arg SHOWBRIDGE_VERSION={{.VERSION}} -t jwetzell/showbridge:{{.VERSION}} .
 
   test:all:
     desc: Run the test suite for the showbridge project
