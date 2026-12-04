@@ -10,7 +10,8 @@ import (
 
 func init() {
 	RegisterFramer(FramerRegistration{
-		Type: "separator",
+		Type:        "separator",
+		Description: "Splits incoming data based on a specified sequence of characters",
 		ParamsSchema: &jsonschema.Schema{
 			Type: "object",
 			Properties: map[string]*jsonschema.Schema{

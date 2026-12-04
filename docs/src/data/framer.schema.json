@@ -6,6 +6,7 @@
     {
       "$id": "raw",
       "additionalProperties": false,
+      "description": "Passes data through without modification",
       "properties": {
         "type": {
           "const": "raw"
@@ -19,6 +20,7 @@
     {
       "$id": "separator",
       "additionalProperties": false,
+      "description": "Splits incoming data based on a specified sequence of characters",
       "properties": {
         "params": {
           "additionalProperties": false,
@@ -47,6 +49,7 @@
     {
       "$id": "slip",
       "additionalProperties": false,
+      "description": "Splits incoming data based on the SLIP protocol",
       "properties": {
         "type": {
           "const": "slip"

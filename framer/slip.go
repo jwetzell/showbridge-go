@@ -9,8 +9,9 @@ import (
 
 func init() {
 	RegisterFramer(FramerRegistration{
-		Type: "slip",
-		New:  func(config.FramerConfig) (Framer, error) { return newSlipFramer(), nil },
+		Type:        "slip",
+		Description: "Splits incoming data based on the SLIP protocol",
+		New:         func(config.FramerConfig) (Framer, error) { return newSlipFramer(), nil },
 	})
 }
 
