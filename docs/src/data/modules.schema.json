@@ -43,6 +43,26 @@
         "type": "object"
       },
       {
+        "$id": "memory.kv",
+        "additionalProperties": false,
+        "description": "Provides an in-memory key-value store",
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": {
+            "const": "memory.kv"
+          }
+        },
+        "required": [
+          "id",
+          "type"
+        ],
+        "title": "In-Memory Key-Value Store",
+        "type": "object"
+      },
+      {
         "$id": "midi.input",
         "additionalProperties": false,
         "description": "Listens for incoming MIDI messages on the specified port",
