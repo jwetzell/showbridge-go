@@ -31,28 +31,6 @@ tasks:
     cmds:
       - go test . ./internal/api ./internal/types ./framer ./config ./module ./processor ./routing ./schema -count=1 -coverprofile coverage.out
 
-  webui:dev:
-    desc: Run the development server for the web UI
-    dir: ./webui
-    cmds:
-      - npm ci
-      - npm run start
-
-  webui:build:
-    desc: Build the web UI
-    dir: ./webui
-    deps: [webui:test]
-    cmds:
-      - npm ci
-      - npm run build -- --base-href={{.BASE_HREF}}
-
-  webui:test:
-    desc: Run the test suite for the web UI
-    dir: ./webui
-    cmds:
-      - npm ci
-      - npm run test
-    
   docs:dev:
     desc: Run the development server for the documentation site
     dir: ./docs
