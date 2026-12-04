@@ -171,6 +171,9 @@ func (tc *TCPClient) SetupConn() error {
 	tc.mu.Lock()
 	defer tc.mu.Unlock()
 	client, err := net.DialTCP("tcp", nil, tc.Addr)
+	if err != nil {
+		return fmt.Errorf("net.tcp.client connection error: %w", err)
+	}
 	tc.conn = client
 
 	framerInstance, err := tc.framerRegistration.New(tc.framerConfig)
