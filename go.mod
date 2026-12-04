@@ -1,6 +1,6 @@
 module github.com/jwetzell/showbridge-go
 
-go 1.27.3
+go 1.27.4
 
 require (
 	github.com/dop251/goja v0.0.0-20261203221755-2444fb574d84
