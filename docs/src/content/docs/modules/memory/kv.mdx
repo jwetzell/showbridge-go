@@ -1,0 +1,23 @@
+---
+title: In-Memory Key-Value Store
+sidebar:
+  label: Key-Value Store
+  order: 1
+---
+import SchemaInfo from '../../../../components/SchemaInfo.astro';
+
+The `memory.kv` module provides an in-memory key-value store.
+
+<SchemaInfo type="module" id="memory.kv"></SchemaInfo>
+
+This module implements the `KeyValueModule` interface.
+
+
+### Example
+
+Opens an in-memory key-value store
+
+```yaml
+- id: myStore
+  type: memory.kv
+```

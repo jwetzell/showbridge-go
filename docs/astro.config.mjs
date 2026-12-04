@@ -42,6 +42,11 @@ export default defineConfig({
               items: [{ autogenerate: { directory: "modules/http" } }],
             },
             {
+              label: "Memory",
+              collapsed: true,
+              items: [{ autogenerate: { directory: "modules/memory" } }],
+            },
+            {
               label: "MIDI",
               collapsed: true,
               items: [{ autogenerate: { directory: "modules/midi" } }],
