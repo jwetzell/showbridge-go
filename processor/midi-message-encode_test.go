@@ -33,6 +33,8 @@ func TestGoodMIDIMessageEncode(t *testing.T) {
 			processorInstance, err := registration.New(config.ProcessorConfig{
 				Type: "midi.message.encode",
 			})
+			require.NoError(t, err, "failed to create processor instance")
+
 			got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
 			require.NoError(t, err, "midi.message.encode processing failed")
 

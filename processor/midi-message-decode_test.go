@@ -34,6 +34,8 @@ func TestGoodMIDIMessageDecode(t *testing.T) {
 				Type: "midi.message.decode",
 			})
 
+			require.NoError(t, err, "failed to create processor instance")
+
 			got, err := EvaluateProcessFunc(processorInstance, t.Context(), routing.WrappedPayload{Payload: test.payload}, nil, nil)
 			require.NoError(t, err, "midi.message.decode processing failed")
 
