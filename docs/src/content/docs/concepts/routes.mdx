@@ -8,7 +8,7 @@ Routes take the messages coming from a module and push them through a list of [p
 
 ## YAML Definition
 
-- **id**: a unique identifier for the route (auto generated when using the web interface)
+- **id**: (optional) unique identifier for the route
 - **input**: the id of the [module](/concepts/modules) that will provide messages to this route
 - **processors**: (optional) array of [processors](/concepts/processors) that will be called in order and the result of the previous will be fed to the next processor.
   - an error in a processor step will result in the individual route being terminated
