@@ -51,7 +51,7 @@ func GetProcessorsSchema() *jsonschema.Schema {
 		processorDefinitionSchemas = append(processorDefinitionSchemas, processorSchema)
 	}
 
-	slices.SortFunc(processorDefinitionSchemas, schemaCmp)
+	slices.SortFunc(processorDefinitionSchemas, SchemaCmp)
 	schema.Items = &jsonschema.Schema{
 		OneOf: processorDefinitionSchemas,
 	}

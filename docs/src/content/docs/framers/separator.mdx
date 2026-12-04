@@ -1,0 +1,21 @@
+---
+title: Separator
+sidebar:
+  label: Separator
+  order: 2
+---
+import SchemaInfo from '../../../components/SchemaInfo.astro';
+
+The `separator` framer splits the incoming data based on a specified sequence of characters.
+
+<SchemaInfo type="framer" id="separator"></SchemaInfo>
+
+### Example
+
+Splits the incoming data when a new line character is encountered.
+
+```yaml
+type: separator
+params:
+  separator: "\n"
+```

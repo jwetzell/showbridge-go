@@ -1,6 +1,7 @@
 ---
 import moduleSchema from '../data/modules.schema.json';
 import processorSchema from '../data/processors.schema.json';
+import framerSchema from '../data/framer.schema.json';
 import Params from './Params.astro';
 const {type, id} = Astro.props;
 var schema;
@@ -12,6 +13,9 @@ switch(type) {
     case 'processor':
         schema = processorSchema.items?.oneOf?.find(schema=>schema["$id"] === id);
         break;
+    case 'framer':
+        schema = framerSchema.oneOf?.find(schema=>schema["$id"] === id);
+        break
 }
 ---
 {

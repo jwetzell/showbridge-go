@@ -1,9 +1,17 @@
 ---
 const {schema} = Astro.props
+import framerSchema from '../data/framer.schema.json';
 ---
 <ul>
 {Object.keys(schema.properties).map((key)=>{
-    const propertySchema = schema.properties[key]
+    let propertySchema = schema.properties[key]
+    if (propertySchema["$ref"]) {
+        switch (propertySchema["$ref"]) {
+            case "https://showbridge.io/framer.schema.json":
+                propertySchema = framerSchema
+                break
+        }
+    }
     const isRequired = schema.required ? schema.required.includes(key) : false
 
     var description = ""

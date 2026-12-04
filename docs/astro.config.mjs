@@ -110,6 +110,11 @@ export default defineConfig({
           ],
         },
         {
+          label: "Framers",
+          collapsed: true,
+          items: [{ autogenerate: { directory: "framers" } }],
+        },
+        {
           label: "Processors",
           items: [
             {

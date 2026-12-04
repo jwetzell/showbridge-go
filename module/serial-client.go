@@ -12,7 +12,7 @@ import (
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/jwetzell/showbridge-go/config"
-	"github.com/jwetzell/showbridge-go/internal/framer"
+	"github.com/jwetzell/showbridge-go/framer"
 	"github.com/jwetzell/showbridge-go/routing"
 	"go.bug.st/serial"
 )
@@ -35,35 +35,43 @@ func init() {
 					Description: "the baud rate to use when connecting to the serial port",
 					Type:        "integer",
 				},
-				"framing": {
-					Title:       "Framing Method",
-					Description: "the method to use for framing messages on the serial port",
-					Type:        "string",
-					Enum:        []any{"LF", "CR", "CRLF", "SLIP", "RAW"},
+				"framer": {
+					Ref: "https://showbridge.io/framer.schema.json",
 				},
 			},
-			Required:             []string{"port", "baudRate", "framing"},
+			Required:             []string{"port", "baudRate", "framer"},
 			AdditionalProperties: &jsonschema.Schema{Not: &jsonschema.Schema{}},
 		},
-		New: func(config config.ModuleConfig) (routing.Module, error) {
-			moduleParams := config.Params
+		New: func(moduleConfig config.ModuleConfig) (routing.Module, error) {
+			moduleParams := moduleConfig.Params
 			portString, err := moduleParams.GetString("port")
 			if err != nil {
 				return nil, fmt.Errorf("serial.client port error: %w", err)
 			}
 
-			framingMethodString, err := moduleParams.GetString("framing")
+			framerConfigRaw, ok := moduleParams["framer"]
+			if !ok {
+				return nil, fmt.Errorf("serial.client framer config not found")
+			}
+
+			framerConfig, err := framer.AnyToFramerConfig(framerConfigRaw)
 			if err != nil {
-				return nil, fmt.Errorf("serial.client framing error: %w", err)
+				return nil, fmt.Errorf("serial.client framer config invalid: %w", err)
 			}
 
-			inFramer := framer.GetFramer(framingMethodString)
-
-			if inFramer == nil {
-				return nil, fmt.Errorf("serial.client unknown framing method: %s", framingMethodString)
+			framerRegistration, ok := framer.GetFramerRegistration(framerConfig.Type)
+			if !ok {
+				return nil, fmt.Errorf("serial.client unknown framer type: %s", framerConfig.Type)
 			}
 
-			outFramer := framer.GetFramer(framingMethodString)
+			inFramer, err := framerRegistration.New(framerConfig)
+			if err != nil {
+				return nil, fmt.Errorf("serial.client error creating inFramer: %w", err)
+			}
+			outFramer, err := framerRegistration.New(framerConfig)
+			if err != nil {
+				return nil, fmt.Errorf("serial.client error creating outFramer: %w", err)
+			}
 
 			baudRateInt, err := moduleParams.GetInt("baudRate")
 			if err != nil {
@@ -74,7 +82,7 @@ func init() {
 				BaudRate: baudRateInt,
 			}
 
-			return &SerialClient{config: config, Port: portString, inFramer: inFramer, outFramer: outFramer, Mode: &mode, logger: CreateLogger(config)}, nil
+			return &SerialClient{config: moduleConfig, Port: portString, inFramer: inFramer, outFramer: outFramer, Mode: &mode, logger: CreateLogger(moduleConfig)}, nil
 		},
 	})
 }

@@ -23,6 +23,8 @@ func main() {
 		err = outputSchema(os.Stdout, schema.GetProcessorsSchema())
 	case "modules":
 		err = outputSchema(os.Stdout, schema.GetModulesSchema())
+	case "framer":
+		err = outputSchema(os.Stdout, schema.GetFramerSchema())
 	case "config":
 		err = outputSchema(os.Stdout, &schema.ConfigSchema)
 	case "routes":

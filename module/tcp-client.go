@@ -11,7 +11,7 @@ import (
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/jwetzell/showbridge-go/config"
-	"github.com/jwetzell/showbridge-go/internal/framer"
+	"github.com/jwetzell/showbridge-go/framer"
 	"github.com/jwetzell/showbridge-go/routing"
 )
 
@@ -35,18 +35,15 @@ func init() {
 					Minimum:     jsonschema.Ptr[float64](1),
 					Maximum:     jsonschema.Ptr[float64](65535),
 				},
-				"framing": {
-					Title:       "Framing Method",
-					Description: "the method used to frame messages over the TCP connection",
-					Type:        "string",
-					Enum:        []any{"LF", "CR", "CRLF", "SLIP", "RAW"},
+				"framer": {
+					Ref: "https://showbridge.io/framer.schema.json",
 				},
 			},
-			Required:             []string{"host", "port", "framing"},
+			Required:             []string{"host", "port", "framer"},
 			AdditionalProperties: &jsonschema.Schema{Not: &jsonschema.Schema{}},
 		},
-		New: func(config config.ModuleConfig) (routing.Module, error) {
-			moduleParams := config.Params
+		New: func(moduleConfig config.ModuleConfig) (routing.Module, error) {
+			moduleParams := moduleConfig.Params
 			hostString, err := moduleParams.GetString("host")
 			if err != nil {
 				return nil, fmt.Errorf("net.tcp.client host error: %w", err)
@@ -62,34 +59,45 @@ func init() {
 				return nil, err
 			}
 
-			framingMethodString, err := moduleParams.GetString("framing")
+			framerConfigRaw, ok := moduleParams["framer"]
+			if !ok {
+				return nil, fmt.Errorf("net.tcp.client framer config not found")
+			}
+
+			framerConfig, err := framer.AnyToFramerConfig(framerConfigRaw)
 			if err != nil {
-				return nil, fmt.Errorf("net.tcp.client framing error: %w", err)
+				return nil, fmt.Errorf("net.tcp.client framer config invalid: %w", err)
 			}
 
-			inFramer := framer.GetFramer(framingMethodString)
-
-			if inFramer == nil {
-				return nil, fmt.Errorf("net.tcp.client unknown framing method: %s", framingMethodString)
+			framerRegistration, ok := framer.GetFramerRegistration(framerConfig.Type)
+			if !ok {
+				return nil, fmt.Errorf("net.tcp.client unknown framer type: %s", framerConfig.Type)
 			}
 
-			return &TCPClient{inFramer: inFramer, framerType: framingMethodString, Addr: addr, config: config, logger: CreateLogger(config)}, nil
+			inFramer, err := framerRegistration.New(framerConfig)
+
+			if err != nil {
+				return nil, fmt.Errorf("net.tcp.client error creating inFramer: %w", err)
+			}
+
+			return &TCPClient{inFramer: inFramer, framerConfig: framerConfig, framerRegistration: framerRegistration, Addr: addr, config: moduleConfig, logger: CreateLogger(moduleConfig)}, nil
 		},
 	})
 }
 
 type TCPClient struct {
-	config          config.ModuleConfig
-	framerType      string
-	inFramer        framer.Framer
-	outFramedWriter *framer.FramedWriter
-	conn            *net.TCPConn
-	ctx             context.Context
-	router          routing.Router
-	Addr            *net.TCPAddr
-	logger          *slog.Logger
-	cancel          context.CancelFunc
-	mu              sync.Mutex
+	config             config.ModuleConfig
+	framerRegistration framer.FramerRegistration
+	framerConfig       config.FramerConfig
+	inFramer           framer.Framer
+	outFramedWriter    *framer.FramedWriter
+	conn               *net.TCPConn
+	ctx                context.Context
+	router             routing.Router
+	Addr               *net.TCPAddr
+	logger             *slog.Logger
+	cancel             context.CancelFunc
+	mu                 sync.Mutex
 }
 
 func (tc *TCPClient) Start(ctx context.Context, router routing.Router) error {
@@ -164,7 +172,12 @@ func (tc *TCPClient) SetupConn() error {
 	defer tc.mu.Unlock()
 	client, err := net.DialTCP("tcp", nil, tc.Addr)
 	tc.conn = client
-	tc.outFramedWriter = framer.NewFramedWrite(client, framer.GetFramer(tc.framerType))
+
+	framerInstance, err := tc.framerRegistration.New(tc.framerConfig)
+	if err != nil {
+		return fmt.Errorf("net.tcp.client error creating new framer for conn: %w", err)
+	}
+	tc.outFramedWriter = framer.NewFramedWriter(client, framerInstance)
 	return err
 }
 
