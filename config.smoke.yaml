@@ -73,9 +73,6 @@ routes:
     processors:
       - type: string.decode
       - type: debug.log
-  - input: wsecho
-    processors:
-      - type: debug.log
   - input: ticker
     processors:
       - type: db.query
