@@ -1,0 +1,63 @@
+{
+  "$id": "https://showbridge.io/framer.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "framer configuration",
+  "oneOf": [
+    {
+      "$id": "raw",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "raw"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    },
+    {
+      "$id": "separator",
+      "additionalProperties": false,
+      "properties": {
+        "params": {
+          "additionalProperties": false,
+          "properties": {
+            "separator": {
+              "description": "sequence used to separate messages",
+              "title": "Separator",
+              "type": "string"
+            }
+          },
+          "required": [
+            "separator"
+          ],
+          "type": "object"
+        },
+        "type": {
+          "const": "separator"
+        }
+      },
+      "required": [
+        "type",
+        "params"
+      ],
+      "type": "object"
+    },
+    {
+      "$id": "slip",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "slip"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "Framer",
+  "type": "object"
+}

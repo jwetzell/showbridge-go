@@ -1,0 +1,14 @@
+---
+title: Framers
+sidebar:
+  order: 4
+---
+
+Framers are responsible for splitting the incoming streams of bytes from [modules](/concepts/modules) that produce continuous byte streams. They are configured in the `framer` property of an individual [module](/concepts/modules).
+
+## YAML Definition
+
+A framer YAML block has the following properties
+
+- **type**: the framer type
+- **params**: optional map for framer configuration values. The valid values will depend on the framer type

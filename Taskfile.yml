@@ -29,7 +29,7 @@ tasks:
   test:all:
     desc: Run the test suite for the showbridge project
     cmds:
-      - go test . ./internal/api ./internal/framer ./internal/types ./config ./module ./processor ./routing ./schema -count=1 -coverprofile coverage.out
+      - go test . ./internal/api ./internal/types ./framer ./config ./module ./processor ./routing ./schema -count=1 -coverprofile coverage.out
 
   webui:dev:
     desc: Run the development server for the web UI
@@ -80,6 +80,10 @@ tasks:
         vars:
           SCHEMA: modules
           OUTPUT: ./docs/src/data/modules.schema.json
+      - task: genschema
+        vars:
+          SCHEMA: framer
+          OUTPUT: ./docs/src/data/framer.schema.json
       - task: genschema
         vars:
           SCHEMA: config

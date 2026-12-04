@@ -10,7 +10,7 @@ import (
 
 func GetModulesSchema() *jsonschema.Schema {
 
-	schema := &jsonschema.Schema{
+	modulesSchema := &jsonschema.Schema{
 		Schema:      "https://json-schema.org/draft/2020-12/schema",
 		ID:          "https://showbridge.io/modules.schema.json",
 		Title:       "Modules",
@@ -50,9 +50,9 @@ func GetModulesSchema() *jsonschema.Schema {
 		}
 		moduleDefinitionSchemas = append(moduleDefinitionSchemas, moduleSchema)
 	}
-	slices.SortFunc(moduleDefinitionSchemas, schemaCmp)
-	schema.Items = &jsonschema.Schema{
+	slices.SortFunc(moduleDefinitionSchemas, SchemaCmp)
+	modulesSchema.Items = &jsonschema.Schema{
 		OneOf: moduleDefinitionSchemas,
 	}
-	return schema
+	return modulesSchema
 }

@@ -17,8 +17,10 @@ func TestGoodTCPServer(t *testing.T) {
 		{
 			name: "minimal config",
 			params: map[string]any{
-				"port":    8000,
-				"framing": "LF",
+				"port": 8000,
+				"framer": map[string]any{
+					"type": "raw",
+				},
 			},
 		},
 	}
@@ -53,56 +55,66 @@ func TestBadTCPServer(t *testing.T) {
 		{
 			name: "no port param",
 			params: map[string]any{
-				"framing": "LF",
+				"framer": map[string]any{
+					"type": "raw",
+				},
 			},
 			errorString: "net.tcp.server port error: not found",
 		},
 		{
 			name: "non-number port param",
 			params: map[string]any{
-				"port":    "8000",
-				"framing": "LF",
+				"port": "8000",
+				"framer": map[string]any{
+					"type": "raw",
+				},
 			},
 			errorString: "net.tcp.server port error: not a number",
 		},
 		{
-			name: "no framing param",
+			name: "no framer config",
 			params: map[string]any{
 				"port": 8000,
 			},
-			errorString: "net.tcp.server framing error: not found",
+			errorString: "net.tcp.server framer config not found",
 		},
 		{
-			name: "non-string framing param",
+			name: "invalid framer config",
 			params: map[string]any{
-				"port":    8000,
-				"framing": 1,
+				"port":   8000,
+				"framer": 1,
 			},
-			errorString: "net.tcp.server framing error: not a string",
+			errorString: "net.tcp.server framer config invalid: not a map",
 		},
 		{
-			name: "unkown framing method",
+			name: "unknown framer type",
 			params: map[string]any{
-				"port":    8000,
-				"framing": "asdfasdfasdfasdflkj",
+				"port": 8000,
+				"framer": map[string]any{
+					"type": "asdfasdf",
+				},
 			},
-			errorString: "net.tcp.server unknown framing method: asdfasdfasdfasdflkj",
+			errorString: "net.tcp.server unknown framer type: asdfasdf",
 		},
 		{
 			name: "non-string ip param",
 			params: map[string]any{
-				"port":    8000,
-				"framing": "LF",
-				"ip":      123,
+				"port": 8000,
+				"framer": map[string]any{
+					"type": "raw",
+				},
+				"ip": 123,
 			},
 			errorString: "net.tcp.server ip error: not a string",
 		},
 		{
 			name: "invalid addr",
 			params: map[string]any{
-				"ip":      "127.0.0.",
-				"port":    8000,
-				"framing": "LF",
+				"ip":   "127.0.0.",
+				"port": 8000,
+				"framer": map[string]any{
+					"type": "raw",
+				},
 			},
 			errorString: "lookup 127.0.0.: no such host",
 		},

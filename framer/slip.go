@@ -3,8 +3,16 @@ package framer
 import (
 	"bytes"
 
+	"github.com/jwetzell/showbridge-go/config"
 	"github.com/jwetzell/slip-go"
 )
+
+func init() {
+	RegisterFramer(FramerRegistration{
+		Type: "slip",
+		New:  func(config.FramerConfig) (Framer, error) { return newSlipFramer(), nil },
+	})
+}
 
 type slipFramer struct {
 	buffer []byte

@@ -6,7 +6,7 @@ sidebar:
 ---
 import SchemaInfo from '../../../../../components/SchemaInfo.astro';
 
-The `net.tcp.client` module connects to TCP server and emits messages based on the data it receives from the server that it connects to. Messages are determined by "framing" techniques as TCP is a stream based protocol. The module will attempt to reconnect anytime the connection is closed.
+The `net.tcp.client` module connects to TCP server and emits messages based on the data it receives from the server that it connects to. Messages are determined by the configured [framer](/concepts/framers) as TCP is a stream based protocol. The module will attempt to reconnect anytime the connection is closed.
 
 <SchemaInfo type="module" id="net.tcp.client"></SchemaInfo>
 
@@ -20,5 +20,8 @@ Open a TCP connection to `127.0.0.1` port 8888, any incoming data will be split 
   params:
     host: 127.0.0.1
     port: 8888
-    framing: LF
+    framer:
+      type: separator
+      params:
+        separator: "\n"
 ```

@@ -262,17 +262,8 @@
           "params": {
             "additionalProperties": false,
             "properties": {
-              "framing": {
-                "description": "the method used to frame messages over the TCP connection",
-                "enum": [
-                  "LF",
-                  "CR",
-                  "CRLF",
-                  "SLIP",
-                  "RAW"
-                ],
-                "title": "Framing Method",
-                "type": "string"
+              "framer": {
+                "$ref": "https://showbridge.io/framer.schema.json"
               },
               "host": {
                 "description": "the hostname or IP address of the TCP server to connect to",
@@ -290,7 +281,7 @@
             "required": [
               "host",
               "port",
-              "framing"
+              "framer"
             ],
             "type": "object"
           },
@@ -318,17 +309,8 @@
           "params": {
             "additionalProperties": false,
             "properties": {
-              "framing": {
-                "description": "the method used to frame messages over the TCP connection",
-                "enum": [
-                  "LF",
-                  "CR",
-                  "CRLF",
-                  "SLIP",
-                  "RAW"
-                ],
-                "title": "Framing Method",
-                "type": "string"
+              "framer": {
+                "$ref": "https://showbridge.io/framer.schema.json"
               },
               "ip": {
                 "default": "0.0.0.0",
@@ -346,7 +328,7 @@
             },
             "required": [
               "port",
-              "framing"
+              "framer"
             ],
             "type": "object"
           },
@@ -615,17 +597,8 @@
                 "title": "Baud Rate",
                 "type": "integer"
               },
-              "framing": {
-                "description": "the method to use for framing messages on the serial port",
-                "enum": [
-                  "LF",
-                  "CR",
-                  "CRLF",
-                  "SLIP",
-                  "RAW"
-                ],
-                "title": "Framing Method",
-                "type": "string"
+              "framer": {
+                "$ref": "https://showbridge.io/framer.schema.json"
               },
               "port": {
                 "description": "the name of the serial port to connect to",
@@ -636,7 +609,7 @@
             "required": [
               "port",
               "baudRate",
-              "framing"
+              "framer"
             ],
             "type": "object"
           },

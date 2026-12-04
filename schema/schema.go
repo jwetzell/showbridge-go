@@ -14,6 +14,8 @@ func GetResolvedConfigSchema() (*jsonschema.Resolved, error) {
 			switch uri.String() {
 			case "https://showbridge.io/modules.schema.json":
 				return GetModulesSchema(), nil
+			case "https://showbridge.io/framer.schema.json":
+				return GetFramerSchema(), nil
 			case "https://showbridge.io/processors.schema.json":
 				return GetProcessorsSchema(), nil
 			case "https://showbridge.io/routes.schema.json":
@@ -26,6 +28,6 @@ func GetResolvedConfigSchema() (*jsonschema.Resolved, error) {
 	})
 }
 
-func schemaCmp(a, b *jsonschema.Schema) int {
+func SchemaCmp(a, b *jsonschema.Schema) int {
 	return cmp.Compare(a.ID, b.ID)
 }

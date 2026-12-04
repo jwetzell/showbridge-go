@@ -9,10 +9,12 @@ modules:
     params:
       port: 3000
   - id: udp
-    type: net.udp.client
+    type: net.tcp.client
     params:
       host: 127.0.0.1
       port: 8000
+      framer:
+        type: slip
 routes:
   - input: http
     processors:

@@ -1,5 +1,14 @@
 package framer
 
+import "github.com/jwetzell/showbridge-go/config"
+
+func init() {
+	RegisterFramer(FramerRegistration{
+		Type: "raw",
+		New:  func(config.FramerConfig) (Framer, error) { return newRawFramer(), nil },
+	})
+}
+
 type rawFramer struct{}
 
 func newRawFramer() *rawFramer {

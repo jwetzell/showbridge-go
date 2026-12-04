@@ -17,12 +17,14 @@ modules:
     params:
       host: "localhost"
       port: 9000
-      framing: "RAW"
+      framer:
+        type: raw
   - id: tcpin
     type: net.tcp.server
     params:
       port: 9000
-      framing: "RAW"
+      framer:
+        type: raw
   - id: ticker
     type: time.interval
     params:

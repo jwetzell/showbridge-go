@@ -18,40 +18,46 @@ func TestBadSerialClient(t *testing.T) {
 		{
 			name: "no port param",
 			params: map[string]any{
-				"framing": "LF",
+				"framer": map[string]any{
+					"type": "raw",
+				},
 			},
 			errorString: "serial.client port error: not found",
 		},
 		{
 			name: "non-string port param",
 			params: map[string]any{
-				"port":    8000,
-				"framing": "LF",
+				"port": 8000,
+				"framer": map[string]any{
+					"type": "raw",
+				},
 			},
 			errorString: "serial.client port error: not a string",
 		},
 		{
-			name: "no framing param",
+			name: "no framer param",
 			params: map[string]any{
 				"port": "/dev/ttyUSB0",
 			},
-			errorString: "serial.client framing error: not found",
+			errorString: "serial.client framer config not found",
 		},
 		{
-			name: "non-string framing param",
+			name: "invalid framer param",
 			params: map[string]any{
-				"port":    "/dev/ttyUSB0",
-				"framing": 1,
+				"port":   "/dev/ttyUSB0",
+				"framer": 1,
 			},
-			errorString: "serial.client framing error: not a string",
+			errorString: "serial.client framer config invalid: not a map",
 		},
 		{
-			name: "unkown framing method",
+			name: "unknown framer type",
 			params: map[string]any{
-				"port":    "/dev/ttyUSB0",
-				"framing": "asdfasdfasdfasdflkj",
+				"port": "/dev/ttyUSB0",
+				"framer": map[string]any{
+					"type": "asdfasdfasdfasdflkj",
+				},
 			},
-			errorString: "serial.client unknown framing method: asdfasdfasdfasdflkj",
+			errorString: "serial.client unknown framer type: asdfasdfasdfasdflkj",
 		},
 	}
 
