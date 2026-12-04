@@ -9,7 +9,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=1 GOOS=linux go build ./cmd/showbridge
 
-FROM alpine:3.24.4
+FROM alpine:3.25.0
 RUN apk --no-cache add ca-certificates tzdata alsa-lib libgcc libstdc++
 WORKDIR /app
 COPY --from=build /build/showbridge /app/showbridge
