@@ -55,7 +55,13 @@ type FilterExpr struct {
 func (fe *FilterExpr) Process(next routing.ProcessFunc) routing.ProcessFunc {
 	return func(ctx context.Context, wrappedPayload routing.WrappedPayload, moduleManager routing.ModuleManager, router routing.Router) (routing.WrappedPayload, error) {
 
-		exprEnv := wrappedPayload
+		exprEnv := exprEnv{
+			WrappedPayload: wrappedPayload,
+			KV: kvGetter{
+				ctx: ctx,
+				mm:  moduleManager,
+			},
+		}
 
 		output, err := expr.Run(fe.Program, exprEnv)
 		if err != nil {
