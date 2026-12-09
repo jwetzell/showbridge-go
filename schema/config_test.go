@@ -22,6 +22,8 @@ func TestGoodApplyDefaults(t *testing.T) {
 					"enabled": false,
 					"port":    float64(8080),
 				},
+				"modules": []interface{}{},
+				"routes":  []interface{}{},
 			},
 		},
 	}
