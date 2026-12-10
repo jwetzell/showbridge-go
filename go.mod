@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	github.com/dop251/goja v0.0.0-20261209232028-59046cd90c27
 	github.com/eclipse/paho.mqtt.golang v1.5.2
-	github.com/expr-lang/expr v1.18.1
+	github.com/expr-lang/expr v1.18.2
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/google/jsonschema-go v0.4.4
 	github.com/jackc/pgx/v5 v5.13.0
