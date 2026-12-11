@@ -3,7 +3,7 @@ module github.com/jwetzell/showbridge-go
 go 1.27.4
 
 require (
-	github.com/dop251/goja v0.0.0-20261209232028-59046cd90c27
+	github.com/dop251/goja v0.0.0-20261211211448-69b1258aead8
 	github.com/eclipse/paho.mqtt.golang v1.5.2
 	github.com/expr-lang/expr v1.18.1
 	github.com/go-sql-driver/mysql v1.11.0
