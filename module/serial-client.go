@@ -184,11 +184,11 @@ func (sc *SerialClient) Write(ctx context.Context, data []byte) error {
 }
 
 func (sc *SerialClient) Stop() {
+	sc.mu.Lock()
+	defer sc.mu.Unlock()
 	if sc.cancel != nil {
 		defer sc.cancel()
 	}
-	sc.mu.Lock()
-	defer sc.mu.Unlock()
 	if sc.port != nil {
 		err := sc.port.Close()
 		if err != nil {
